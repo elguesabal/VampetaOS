@@ -87,7 +87,7 @@ print_command(command);
 // EXECUTAR OS COMANDOS
 
 if (this->command.command == "test") {
-	int fd = open("/sdcard/VampetaOS/test.txt", O_CREAT | O_WRONLY, 0644);
+	int fd = Sd::open_file_append("/test.text");
 	if (fd == -1) {
 		::printf("deu erro\n");
 		return;

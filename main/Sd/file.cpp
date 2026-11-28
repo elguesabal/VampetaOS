@@ -101,15 +101,24 @@ bool	Sd::create_file(const char *path, const char *content) {
 
 /**
  * @author elguesabal
- * @brief ABRE UM ARQUIVO COM PERMISSOES DE LEITURA E ESCRITA E CASO NAO EXISTA CRIA O ARQUIVO
+ * @brief ABRE UM ARQUIVO COM PERMISSOES DE LEITURA E ESCRITA E CASO NAO EXISTA CRIA O ARQUIVO (TRUNCA O ARQUIVO COM O NOVO CONTEUDO CASO O ARQUIVO JA EXISTA)
  * @param path CAMINHO QUE DESEJA CRIAR O ARQUIVO
  * @return RETORNA fd CASO O ARQUIVO SEJA ABERTO COM SUCESSO
- * @return RETORNA -1 CASO A FUNCAO open RETORNE -1
+ * @return RETORNA -1 CASO A FUNCAO open FALHE -1
 */
-int	Sd::open_file(const char *path) {
-	int fd = open(System::full_path(path).c_str(), O_CREAT | O_RDWR, 0666);
-	if (fd == -1) return (-1);
-	return (fd);
+int	Sd::open_file_truncate(const char *path) {
+	return (open(System::full_path(path).c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666));
+}
+
+/**
+ * @author elguesabal
+ * @brief ABRE UM ARQUIVO COM PERMISSOES DE LEITURA E ESCRITA E CASO NAO EXISTA CRIA O ARQUIVO (ADICIONAO O NOVO CONTEUDO AO FINAL DO ARQUIVO CASO O ARQUIVO JA EXISTA)
+ * @param path CAMINHO QUE DESEJA CRIAR O ARQUIVO
+ * @return RETORNA fd CASO O ARQUIVO SEJA ABERTO COM SUCESSO
+ * @return RETORNA -1 CASO A FUNCAO open FALHE -1
+*/
+int	Sd::open_file_append(const char *path) {
+	return (open(System::full_path(path).c_str(), O_CREAT | O_RDWR | O_APPEND, 0666));
 }
 
 /**
