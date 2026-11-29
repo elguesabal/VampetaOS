@@ -78,6 +78,7 @@ class Shell {
 		void		stop_task_shell(void);
 
 		// /Shell/input.cpp
+		std::string	readline(const char *text);
 		bool		parse_input(std::string &input);
 
 		// /Shell/output.cpp

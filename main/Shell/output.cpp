@@ -126,7 +126,7 @@ ssize_t Shell::write(int fd, const void *buffer, size_t size) {
 * @return RETORNA O TAMANHO DA STRING ESCRITA COM this->write
 * @return RETORNA -1 CASO format FOR nullptr
 * @return RETORNA -1 CASO vsnprintf RETORNAR UM NUMERO NEGATIVO
-* @return RETORNA -1 CASO this->write RETORNAR UM NUMERO NEGATIVO
+* @return RETORNA -1 CASO this->write FALHE
 */
 int	Shell::printf(const char *format, ...) {
 	if (format == nullptr) {

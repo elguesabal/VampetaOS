@@ -7,6 +7,7 @@
   |  /Shell/authentication.cpp                                                 |
   |                                                                            |
   |  elguesabal@VampetaOS:~$ functions                                         |
+  |  readline                                                                  |
   |  input_shell                                                               |
   |  parse_input                                                               |
   |                                                                            |
@@ -14,6 +15,23 @@
 */
 
 #include "Shell.hpp"
+
+/**
+ * @author elguesabal
+ * @brief BLOQUEIA O CODIGO ATE CHEGAR UM NOVO INPUT
+ * @param text TEXTO QUE SERA PRINTADO ANTES DE BLOQUEAR DE ESPERAR UM INPUT
+ * @return RETORNA UMA STRING COM O INPUT RECEBIDO
+ * @return RETORNA UMA STRING VAZIA CASO text SEJA nullptr
+ * @return RETORNA UMA STRING VAZIA CASO this->printf FALHE
+ * @return RETORNA UMA STRING VAZIA CASO xQueueReceive FALHE
+*/
+std::string	Shell::readline(const char *text) {
+	if (text == nullptr) return ("");
+	if (this->printf(text) == -1) return ("");
+	char input[SHELL_INPUT_MAX] = {};
+	if (xQueueReceive(this->queue, input, portMAX_DELAY) != pdPASS) return ("");
+	return (input);
+}
 
 /**
  * @author elguesabal

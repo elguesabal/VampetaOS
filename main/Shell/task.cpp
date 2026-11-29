@@ -47,10 +47,9 @@ void	Shell::task_shell(void *arg) {
 	Shell *shell = static_cast<Shell *>(arg);
 	if (shell->wellcome_shell() != ESP_OK) shell->stop_task_shell();
 	while (true) {
-		if (WebServer::send_text_ws_fd(shell->port, shell->fd, "elguesabal@VampetaOS:~$ ", 24) != ESP_OK) break;
-		char input[SHELL_INPUT_MAX];
-		if (xQueueReceive(shell->queue, input, portMAX_DELAY) != pdPASS) {
-			WebServer::send_text_ws_fd(shell->port, shell->fd, "ERROR INPUT\n", 12);
+		std::string input = shell->readline("elguesabal@VampetaOS:~$ ");
+		if (input.size() == 0) {
+			shell->printf("ERROR readline\n");
 			break;
 		}
 		shell->run(input);
