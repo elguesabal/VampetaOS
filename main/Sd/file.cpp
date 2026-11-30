@@ -219,3 +219,24 @@ bool	Sd::read_file(const char *path, std::string &content) {
 bool	Sd::delete_file(const char *path) {
 	return (unlink(System::full_path(path).c_str()) == 0);
 }
+
+/**
+ * @author elguesabal
+ * @brief VERIFICA SE O ARQUIVO EXISTE E TENTA CRIAR CASO NAO EXISTA (UTIL PARA VERIFICACAO DE INICIALIZACAO)
+ * @param path CAMINHO RECEBIDO PARA CONSULTA
+ * @return RETORNA true CASO O ARQUIVO EXISTA OU SEJA CRIADO COM SUCESSO
+ * @return RETORNA false CASO O EXISTA UM DIRETORIO
+ * @return RETORNA false CASO create_file FALHE
+*/
+bool	Sd::check_file(const char *path) {
+	if (Sd::exist_file(path)) return (true);
+	if (Sd::exist_dir(path)) {
+		printf("%s must be a file\n", path);
+		return (false);
+	}
+	if (!Sd::create_file(path)) {
+		printf("Create file %s: %s\n", path, strerror(errno));
+		return (false);
+	}
+	return (true);
+}

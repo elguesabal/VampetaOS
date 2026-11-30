@@ -72,9 +72,10 @@ class Shell {
 		static bool	check_dir(void);
 
 		// /Shell/task.cpp
-		esp_err_t	wellcome_shell(void);
 		static void	task_shell(void *arg);
-		void		run(std::string input);
+		esp_err_t	wellcome_shell(void);
+		void		run_shell(void);
+		void		run_command(std::string input);
 		void		stop_task_shell(void);
 
 		// /Shell/input.cpp
@@ -88,12 +89,14 @@ class Shell {
 		int			printf(const char *format, ...);
 
 		// /Shell/authentication.cpp
-		bool		check_authentication(void);
+		esp_err_t	authentication_shell(void);
+		esp_err_t	login_shell(void);
+		esp_err_t	create_user_shell(void);
 
-		// /Shell/commands/useradd.cpp
+		// // /Shell/commands/useradd.cpp
 		void		useradd(void);
 
-		// /Shell/commands/login.cpp
+		// // /Shell/commands/login.cpp
 		void		login(void);
 
 		// /Shell/commands/echo.cpp

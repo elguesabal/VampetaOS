@@ -19,6 +19,6 @@
  * @brief METODO RESPONSAVEL PELO COMANDO login
 */
 void	Shell::login(void) {
-	this->logged_in = true;
+	// this->logged_in = true;
 	this->printf("OK\n");
 }

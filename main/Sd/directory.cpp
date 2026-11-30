@@ -104,3 +104,24 @@ std::vector<Sd::DirectoryEntry>	Sd::list_dir(const char *path) {
 	if (errno != 0) return (std::vector<Sd::DirectoryEntry>());
 	return (entries);
 }
+
+/**
+ * @author elguesabal
+ * @brief VERIFICA SE O DIRETORIO EXISTE E TENTA CRIAR CASO NAO EXISTA (UTIL PARA VERIFICACAO DE INICIALIZACAO)
+ * @param path CAMINHO RECEBIDO PARA CONSULTA
+ * @return RETORNA true CASO O DIRETORIO EXISTA OU SEJA CRIADO COM SUCESSO
+ * @return RETORNA false CASO O EXISTA UM ARQUIVO
+ * @return RETORNA false CASO create_dir FALHE
+*/
+bool	Sd::check_directory(const char *path) {
+	if (Sd::exist_dir(path)) return (true);
+	if (Sd::exist_file(path)) {
+		printf("%s must be a directory\n", path);
+		return (false);
+	}
+	if (!Sd::create_dir(path)) {
+		printf("Create directory %s: %s\n", path, strerror(errno));
+		return (false);
+	}
+	return (true);
+}

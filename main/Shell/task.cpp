@@ -7,15 +7,29 @@
   |  /Shell/task.cpp                                                           |
   |                                                                            |
   |  elguesabal@VampetaOS:~$ functions                                         |
-  |  wellcome_shell                                                            |
   |  task_shell                                                                |
-  |  run                                                                       |
+  |  wellcome_shell                                                            |
+  |  run_shell                                                                 |
+  |  run_command                                                               |
   |  stop_task_shell                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
 
 #include "Shell.hpp"
+
+/**
+ * @author elguesabal
+ * @brief METODO QUE SERA USADO COMO HANDLER PARA A TASK DE EXECUCAO DE COMANDOS DOS SHELL
+ * @param arg ARGUMENTO PASSADO NA CRIACAO DA TASK (ESSE ARGUMENTO RECEBE this DA PROPRIA CLASSE)
+*/
+void	Shell::task_shell(void *arg) {
+	Shell *shell = static_cast<Shell *>(arg);
+	if (shell->authentication_shell() != ESP_OK) shell->stop_task_shell();
+	if (shell->wellcome_shell() != ESP_OK) shell->stop_task_shell();
+	shell->run_shell();
+	shell->stop_task_shell();
+}
 
 /**
  * @author elguesabal
@@ -40,21 +54,18 @@ esp_err_t	Shell::wellcome_shell(void) {
 
 /**
  * @author elguesabal
- * @brief METODO QUE SERA USADO COMO HANDLER PARA A TASK DE EXECUCAO DE COMANDOS DOS SHELL
- * @param arg ARGUMENTO PASSADO NA CRIACAO DA TASK (ESSE ARGUMENTO RECEBE this DA PROPRIA CLASSE)
+ * @brief EXCUTA O LOOP PRINCIPAL DO SHELL
 */
-void	Shell::task_shell(void *arg) {
-	Shell *shell = static_cast<Shell *>(arg);
-	if (shell->wellcome_shell() != ESP_OK) shell->stop_task_shell();
+void	Shell::run_shell(void) {
+	std::string shell_prompt = this->user + "@VampetaOS:" + this->pwd + "$ ";
 	while (true) {
-		std::string input = shell->readline("elguesabal@VampetaOS:~$ ");
-		if (input.size() == 0) {
-			shell->printf("ERROR readline\n");
+		std::string input = this->readline(shell_prompt.c_str());
+		if (input.empty()) {
+			this->printf("ERROR readline\n");
 			break;
 		}
-		shell->run(input);
+		this->run_command(input);
 	}
-	shell->stop_task_shell();
 }
 
 			void	print_command(const Command &command) {
@@ -71,18 +82,13 @@ void	Shell::task_shell(void *arg) {
  * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO (METODO CHAMADO POR task_shell)
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
 */
-void	Shell::run(std::string input) {
+void	Shell::run_command(std::string input) {
 // INTERPRETAR O input E SEPARAR SEU COMANDO DOS ARGUMENTOS
 	if (!this->parse_input(input)) {
 		this->printf("ERROR INPUT\n");
 		return;
 	}
 print_command(command);
-// VERIFICAR SE JA ESTA LOGADO
-	if (!this->check_authentication()) {
-		this->printf("Access denied: no active user session.\nPlease authenticate using \"login\" or create an account using \"useradd\".\n");
-		return;
-	}
 // EXECUTAR OS COMANDOS
 
 if (this->command.command == "test") {
@@ -91,18 +97,10 @@ if (this->command.command == "test") {
 		::printf("deu erro\n");
 		return;
 	}
-this->fd_output = fd;
-// 	this->printf("===== TEST ====\n");
-// 	for (int i = 0; i < this->command.args.size(); i++) {
-// 		std::string output = this->command.args[i] + " ";
-// 		this->printf(output.c_str());
-// sleep(1);
-// 	}
-// 	this->printf("\n===== TEST ====\n");
-this->printf("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-close(fd);
-this->fd_output = this->fd;
-::printf("terminou\n");
+	this->fd_output = fd;
+	this->printf("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+	close(fd);
+	this->fd_output = this->fd;
 }
 	if (this->command.command == "useradd") this->useradd();
 	else if (this->command.command == "login") this->login();

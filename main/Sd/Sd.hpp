@@ -46,6 +46,7 @@ class Sd {
 		static bool							remove_dir(const char *path);
 		static bool							delete_dir(const char *path);
 		static std::vector<DirectoryEntry>	list_dir(const char *path);
+		static bool							check_directory(const char *path);
 
 		// /Sd/file.cpp
 		static bool							exist_file(const char *path);
@@ -58,6 +59,7 @@ class Sd {
 		static bool							write_file_append(const char *path, const char *content);
 		static bool							read_file(const char *path, std::string &content);
 		static bool							delete_file(const char *path);
+		static bool							check_file(const char *path);
 
 		// /Sd/config.cpp
 		static std::string					get_config(const char *path, const char *name);

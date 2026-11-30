@@ -102,9 +102,6 @@ class WebServer {
 		static esp_err_t			send_text_ws_fd(uint16_t port, int fd, const char *text, size_t size);
 
 	private:
-		// /WebServer/directory.cpp
-		static bool					check_dir(void);
-
 		// /WebServer/route.cpp
 		static bool					register_route(uint16_t port, httpd_method_t method, const char *url, esp_err_t (*handler)(httpd_req_t *), bool websocket, esp_err_t (*ws_connect)(httpd_req_t *));
 
