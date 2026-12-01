@@ -19,5 +19,6 @@
  * @brief METODO RESPONSAVEL PELO COMANDO useradd
 */
 void	Shell::useradd(void) {
-	this->printf("\n");
+	// Sd::write_file_append("/etc/passwd", (user + ":" + password + ":" + name + ":/home/" + user + "\n").c_str()); // DEVO BUSCAR AS INFORMACOES CORRETAMENTE DOS ARGUMENTOS
+	this->printf("chegou no useradd\n");
 }

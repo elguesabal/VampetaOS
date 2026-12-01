@@ -8,24 +8,32 @@ function Enter(event) {
 	const command = input.textContent;	// DEVERIA ME PREOCUPAR COM CARACTERES DE SCAPE
 	print(command + "\n");
 	input.textContent = "";
-	if (command === "") {
-		print("elguesabal@VampetaOS:~$ ");
-		return;
+	// if (command === "") {
+	// 	print("elguesabal@VampetaOS:~$ ");
+	// 	return;
+	// }
+	// history.push(command);
+	// posHistory = history.length;
+	if (command !== "") {
+		history.push(command);
+		posHistory = history.length;
 	}
-	history.push(command);
-	posHistory = history.length;
-	if (command === "clear") {
-		terminal.replaceChildren(input);
-		print("elguesabal@VampetaOS:~$ ");
-		input.focus();
-		return;
-	}
+	// if (command === "clear") {
+	// 	terminal.replaceChildren(input);
+	// 	print("elguesabal@VampetaOS:~$ ");
+	// 	input.focus();
+	// 	return;
+	// }
 	if (ws.readyState !== WebSocket.OPEN) {
 		print("WebSocket: connection unavailable\n");
-		print("elguesabal@VampetaOS:~$ ");
+		// print("elguesabal@VampetaOS:~$ ");
 		return;
 	}
-	ws.send(command);
+	if (command === "clear") {
+		terminal.replaceChildren(input);
+		input.focus();
+	}
+	ws.send(command + "\n");
 }
 
 /**

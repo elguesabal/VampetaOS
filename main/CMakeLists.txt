@@ -36,6 +36,8 @@ idf_component_register(
         "Shell/commands/useradd.cpp"
         "Shell/commands/login.cpp"
         "Shell/commands/echo.cpp"
+        "Shell/commands/pwd.cpp"
+        "Shell/commands/clear.cpp"
 
     INCLUDE_DIRS
         "."

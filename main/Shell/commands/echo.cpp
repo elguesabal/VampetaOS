@@ -19,10 +19,15 @@
  * @brief METODO RESPONSAVEL PELO COMANDO echo
 */
 void	Shell::echo(void) {
-	for (int i = 0; i < this->command.args.size(); i++) {
-		std::string output = this->command.args[i] + " ";
-		this->printf(output.c_str());
-sleep(1);
+	bool newline = true;
+	size_t start = 0;
+	if (!this->command.args.empty() && this->command.args[0] == "-n") {
+		newline = false;
+		start = 1;
 	}
-	this->printf("\n");
+	for (size_t i = start; i < this->command.args.size(); i++) {
+		if (i > start) this->printf(" ");
+		this->printf("%s", this->command.args[i].c_str());
+	}
+	if (newline) this->printf("\n");
 }

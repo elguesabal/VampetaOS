@@ -30,7 +30,10 @@ std::string	Shell::readline(const char *text) {
 	if (this->printf(text) == -1) return ("");
 	char input[SHELL_INPUT_MAX] = {};
 	if (xQueueReceive(this->queue, input, portMAX_DELAY) != pdPASS) return ("");
-	return (input);
+	std::string result(input);
+	if (!result.empty() && result.back() == '\n') result.pop_back();
+	if (!result.empty() && result.back() == '\r') result.pop_back();
+	return (result);
 }
 
 /**

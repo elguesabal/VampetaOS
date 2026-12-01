@@ -57,14 +57,9 @@ esp_err_t	Shell::wellcome_shell(void) {
  * @brief EXCUTA O LOOP PRINCIPAL DO SHELL
 */
 void	Shell::run_shell(void) {
-	std::string shell_prompt = this->user + "@VampetaOS:" + this->pwd + "$ ";
 	while (true) {
-		std::string input = this->readline(shell_prompt.c_str());
-		if (input.empty()) {
-			this->printf("ERROR readline\n");
-			break;
-		}
-		this->run_command(input);
+		std::string input = this->readline((this->user + "@VampetaOS:" + ((this->path == "/home/" + this->user) ? "~" : this->path) + "$ ").c_str());
+		if (!input.empty()) this->run_command(input);
 	}
 }
 
@@ -106,7 +101,8 @@ if (this->command.command == "test") {
 	else if (this->command.command == "login") this->login();
 	else if (this->command.command == "echo") this->echo();
 	else if (this->command.command == "ls") this->printf("a.out VampetaOS.c\n");
-	else if (this->command.command == "pwd") this->printf("/VampetaOS/\n");
+	else if (this->command.command == "pwd") this->pwd();
+	else if (this->command.command == "clear") this->clear();
 	else this->printf("Command not found\n");
 }
 

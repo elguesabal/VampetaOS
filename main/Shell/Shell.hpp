@@ -17,9 +17,6 @@
 #include "../WebServer/WebServer.hpp"
 
 #define SHELL_INPUT_MAX 256
-#define OUTPUT_WEBSOCKET 0
-#define OUTPUT_FILE 1
-#define OUTPUT_SERIAL 2	// VOU USAR???
 
 /**
  * @author elguesabal
@@ -53,7 +50,7 @@ class Shell {
 		bool				logged_in;
 		// bool				sudo;
 		std::string			user;
-		std::string			pwd;
+		std::string			path;
 		// std::vector<std::string>	environment;
 		Command				command;
 
@@ -101,6 +98,12 @@ class Shell {
 
 		// /Shell/commands/echo.cpp
 		void		echo(void);
+
+		// /Shell/commands/pwd.cpp
+		void		pwd(void);
+
+		// /Shell/commands/clear.cpp
+		void		clear(void);
 };
 
 #endif
