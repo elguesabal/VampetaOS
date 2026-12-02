@@ -86,13 +86,10 @@ esp_err_t	Shell::create_user_shell(void) {
 	this->command.args.push_back("-c");
 	this->command.args.push_back(name);
 	this->command.args.push_back(user);
-	this->useradd();
-	// Sd::write_file_append("/etc/passwd", (user + ":" + password + ":" + name + ":/home/" + user + "\n").c_str()); // ISSO DEVERIA SER NO COMANDO useradd
+	if (this->useradd() != 0) return (ESP_FAIL);
+// DEU ERRO NA CRIACAO DO USUARIO? O TERMINAL TRAVOU APOS ISSO // VERIFICAR ISSO AMANHA
 	this->logged_in = true;
 	this->user = user;
 	this->path = "/home/" + user;
 	return (ESP_OK);
 }
-
-// username:password:UID:GID:GECOS:HOME:SHELL
-// username:password:GECOS:HOME

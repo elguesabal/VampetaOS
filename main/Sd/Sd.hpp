@@ -43,6 +43,7 @@ class Sd {
 		// /Sd/directory.cpp
 		static bool							exist_dir(const char *path);
 		static bool							create_dir(const char *path);
+		static bool							copy_dir(const char *source, const char *destination);
 		static bool							remove_dir(const char *path);
 		static bool							delete_dir(const char *path);
 		static std::vector<DirectoryEntry>	list_dir(const char *path);
@@ -53,6 +54,7 @@ class Sd {
 		static off_t						size_file(const char *path);
 		static bool							create_file(const char *path);
 		static bool							create_file(const char *path, const char *content);
+		static bool							copy_file(const char *source, const char *destination);
 		static int							open_file_truncate(const char *path);
 		static int							open_file_append(const char *path);
 		static bool							write_file_truncate(const char *path, const char *content);
@@ -60,6 +62,7 @@ class Sd {
 		static bool							read_file(const char *path, std::string &content);
 		static bool							delete_file(const char *path);
 		static bool							check_file(const char *path);
+		static bool							check_file(const char *path, const char *text);
 
 		// /Sd/config.cpp
 		static std::string					get_config(const char *path, const char *name);

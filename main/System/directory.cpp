@@ -21,10 +21,14 @@
  * @return RETORNA false SE check_directory FALHE
  * @return RETORNA false SE check_directory FALHE
  * @return RETORNA false SE check_file FALHE
+ * @return RETORNA false SE check_directory FALHE
 */
 bool	System::check_dir(void) {
 	if (!Sd::check_directory("/")) return (false);
 	if (!Sd::check_directory("/etc")) return (false);
 	if (!Sd::check_file("/etc/passwd")) return (false);
+	if (!Sd::check_directory("/etc/skel")) return (false);
+	if (!Sd::check_file("/etc/skel/welcome.txt", "Welcome")) return (false);
+	if (!Sd::check_directory("/home")) return (false);
 	return (true);
 }

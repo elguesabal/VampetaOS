@@ -9,9 +9,11 @@
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  exist_dir                                                                 |
   |  create_dir                                                                |
+  |  copy_dir                                                                  |
   |  remove_dir                                                                |
   |  delete_dir                                                                |
   |  list_dir                                                                  |
+  |  check_directory                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -41,6 +43,62 @@ bool	Sd::exist_dir(const char *path) {
 */
 bool	Sd::create_dir(const char *path) {
 	return (mkdir(System::full_path(path).c_str(), 0777) == 0);
+}
+
+/**
+ * @author elguesabal
+ * @brief COPIA UM DIRETORIO E TODO O SEU CONTEUDO RECURSIVAMENTE
+ * @param source CAMINHO DO DIRETORIO DE ORIGEM
+ * @param destination CAMINHO DO DIRETORIO DE DESTINO
+ * @return RETORNA true CASO O DIRETORIO SEJA COPIADO COM SUCESSO
+ * @return RETORNA false CASO ALGUM DOS ARGUMENTOS SEJA NULL
+ * @return RETORNA false CASO source E destination SEJAM IGUAIS
+ * @return RETORNA false CASO A ORIGEM NAO EXISTA OU NAO SEJA UM DIRETORIO
+ * @return RETORNA false CASO O DESTINO JA EXISTA
+ * @return RETORNA false CASO create_dir FALHE
+ * @return RETORNA false CASO list_dir FALHE
+ * @return RETORNA false CASO ALGUMA OPERACAO DE COPIA FALHE
+*/
+bool	Sd::copy_dir(const char *source, const char *destination) {
+	if (source == NULL || destination == NULL) {
+		errno = EINVAL;
+		return (false);
+	}
+	std::string src = System::full_path(source);
+	std::string dst = System::full_path(destination);
+	if (src == dst) {
+		errno = EINVAL;
+		return (false);
+	}
+	if (!Sd::exist_dir(source)) {
+		errno = ENOTDIR;
+		return (false);
+	}
+	if (Sd::exist_file(destination) || Sd::exist_dir(destination)) {
+		errno = EEXIST;
+		return (false);
+	}
+	if (!Sd::create_dir(destination)) return (false);
+	std::vector<Sd::DirectoryEntry> entries = Sd::list_dir(source);
+	if (errno != 0) return (false);
+	for (size_t i = 0; i < entries.size(); i++) {
+		if (entries[i].name == "." || entries[i].name == "..") continue;
+		std::string src_path = src;
+		std::string dst_path = dst;
+		if (src_path[src_path.size() - 1] != '/') src_path += '/';
+		if (dst_path[dst_path.size() - 1] != '/') dst_path += '/';
+		src_path += entries[i].name;
+		dst_path += entries[i].name;
+		if (Sd::exist_dir(src_path.c_str())) {
+			if (!Sd::copy_dir(src_path.c_str(), dst_path.c_str())) return (false);
+		} else if (Sd::exist_file(src_path.c_str())) {
+			if (!Sd::copy_file(src_path.c_str(), dst_path.c_str())) return (false);
+		} else {
+			errno = EINVAL;
+			return (false);
+		}
+	}
+	return (true);
 }
 
 /**

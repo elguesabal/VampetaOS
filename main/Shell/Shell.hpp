@@ -90,20 +90,27 @@ class Shell {
 		esp_err_t	login_shell(void);
 		esp_err_t	create_user_shell(void);
 
-		// // /Shell/commands/useradd.cpp
-		void		useradd(void);
+		// /Shell/commands/useradd.cpp
+		int			useradd(void);
+		int			useradd_verify_directory(const std::string &user);
+		int			useradd_create_user(const std::string &user, const std::string &comment);
+		int			useradd_create_directory(const std::string &user);
 
-		// // /Shell/commands/login.cpp
+		// /Shell/commands/login.cpp
 		void		login(void);
-
-		// /Shell/commands/echo.cpp
-		void		echo(void);
 
 		// /Shell/commands/pwd.cpp
 		void		pwd(void);
 
+		// /Shell/commands/echo.cpp
+		int			echo(void);
+
 		// /Shell/commands/clear.cpp
 		void		clear(void);
+
+		// /Shell/commands/man.cpp
+		int			man(void);
+		void		man_useradd(void);
 };
 
 #endif

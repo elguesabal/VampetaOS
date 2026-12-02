@@ -99,11 +99,13 @@ if (this->command.command == "test") {
 }
 	if (this->command.command == "useradd") this->useradd();
 	else if (this->command.command == "login") this->login();
-	else if (this->command.command == "echo") this->echo();
-	else if (this->command.command == "ls") this->printf("a.out VampetaOS.c\n");
 	else if (this->command.command == "pwd") this->pwd();
+	else if (this->command.command == "ls") this->printf("a.out VampetaOS.c\n");
+	// else if (this->command.command == "cd") this->cd();
+	else if (this->command.command == "echo") this->echo();
 	else if (this->command.command == "clear") this->clear();
-	else this->printf("Command not found\n");
+	else if (this->command.command == "man") this->man();
+	else this->printf("%s: command not found\n", this->command.command.c_str());
 }
 
 /**

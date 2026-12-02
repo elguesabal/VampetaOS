@@ -11,10 +11,13 @@
   |  size_file                                                                 |
   |  create_file                                                               |
   |  create_file                                                               |
+  |  copy_file                                                                 |
   |  write_file_truncate                                                       |
   |  write_file_append                                                         |
   |  read_file                                                                 |
   |  delete_file                                                               |
+  |  check_file                                                                |
+  |  check_file                                                                |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -96,6 +99,73 @@ bool	Sd::create_file(const char *path, const char *content) {
 		return (false);
 	}
 	close(fd);
+	return (true);
+}
+
+/**
+ * @author elguesabal
+ * @brief COPIA O CONTEUDO DE UM ARQUIVO PARA OUTRO
+ * @param source CAMINHO DO ARQUIVO DE ORIGEM
+ * @param destination CAMINHO DO ARQUIVO DE DESTINO
+ * @return RETORNA true CASO O ARQUIVO SEJA COPIADO COM SUCESSO
+ * @return RETORNA false CASO ALGUM DOS ARGUMENTOS SEJA NULL
+ * @return RETORNA false CASO source E destination SEJAM IGUAIS
+ * @return RETORNA false CASO A ORIGEM NAO EXISTA OU NAO SEJA UM ARQUIVO
+ * @return RETORNA false CASO O DESTINO JA EXISTA
+ * @return RETORNA false CASO open FALHE EM ABRIR source
+ * @return RETORNA false CASO open FALHE EM ABRIR destination
+ * @return RETORNA false CASO OCORRA ALGUM ERRO DE ESCRITA EM destination
+ * @return RETORNA false CASO read FALHE EM LER source
+ * @return RETORNA false CASO close FALHE EM FECHAR destination
+*/
+bool	Sd::copy_file(const char *source, const char *destination) {
+	if (source == NULL || destination == NULL) {
+		errno = EINVAL;
+		return (false);
+	}
+	std::string src = System::full_path(source);
+	std::string dst = System::full_path(destination);
+	if (src == dst) {
+		errno = EINVAL;
+		return (false);
+	}
+	if (!Sd::exist_file(source)) {
+		errno = ENOENT;
+		return (false);
+	}
+	if (Sd::exist_file(destination) || Sd::exist_dir(destination)) {
+		errno = EEXIST;
+		return (false);
+	}
+	int fd_src = open(src.c_str(), O_RDONLY);
+	if (fd_src == -1) return (false);
+	int fd_dst = open(dst.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+	if (fd_dst == -1) {
+		close(fd_src);
+		return (false);
+	}
+	char buffer[512];
+	ssize_t bytes_read;
+	while ((bytes_read = read(fd_src, buffer, sizeof(buffer))) > 0) {
+		ssize_t total_written = 0;
+		while (total_written < bytes_read) {
+			ssize_t bytes_written = write(fd_dst, buffer + total_written, bytes_read - total_written);
+			if (bytes_written <= 0) {
+				if (bytes_written == 0) errno = EIO;
+				close(fd_src);
+				close(fd_dst);
+				return (false);
+			}
+			total_written += bytes_written;
+		}
+	}
+	if (bytes_read == -1) {
+		close(fd_src);
+		close(fd_dst);
+		return (false);
+	}
+	close(fd_src);
+	if (close(fd_dst) == -1) return (false);
 	return (true);
 }
 
@@ -235,6 +305,28 @@ bool	Sd::check_file(const char *path) {
 		return (false);
 	}
 	if (!Sd::create_file(path)) {
+		printf("Create file %s: %s\n", path, strerror(errno));
+		return (false);
+	}
+	return (true);
+}
+
+/**
+ * @author elguesabal
+ * @brief VERIFICA SE O ARQUIVO EXISTE E TENTA CRIAR CASO NAO EXISTA E ADICIONA UM CONTEUDO (UTIL PARA VERIFICACAO DE INICIALIZACAO)
+ * @param path CAMINHO RECEBIDO PARA CONSULTA
+ * @param text TEXTO QUE SERA ESCRITO NO NOVO ARQUIVO
+ * @return RETORNA true CASO O ARQUIVO EXISTA OU SEJA CRIADO COM SUCESSO
+ * @return RETORNA false CASO O EXISTA UM DIRETORIO
+ * @return RETORNA false CASO create_file FALHE
+*/
+bool	Sd::check_file(const char *path, const char *text) {
+	if (Sd::exist_file(path)) return (true);
+	if (Sd::exist_dir(path)) {
+		printf("%s must be a file\n", path);
+		return (false);
+	}
+	if (!Sd::create_file(path, text)) {
 		printf("Create file %s: %s\n", path, strerror(errno));
 		return (false);
 	}

@@ -17,8 +17,9 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO echo
+ * @return RETORNA 0
 */
-void	Shell::echo(void) {
+int	Shell::echo(void) {
 	bool newline = true;
 	size_t start = 0;
 	if (!this->command.args.empty() && this->command.args[0] == "-n") {
@@ -30,4 +31,5 @@ void	Shell::echo(void) {
 		this->printf("%s", this->command.args[i].c_str());
 	}
 	if (newline) this->printf("\n");
+	return (0);
 }
