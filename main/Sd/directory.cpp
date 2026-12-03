@@ -9,10 +9,10 @@
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  exist_dir                                                                 |
   |  create_dir                                                                |
+  |  list_dir                                                                  |
   |  copy_dir                                                                  |
   |  remove_dir                                                                |
   |  delete_dir                                                                |
-  |  list_dir                                                                  |
   |  check_directory                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
@@ -43,6 +43,31 @@ bool	Sd::exist_dir(const char *path) {
 */
 bool	Sd::create_dir(const char *path) {
 	return (mkdir(System::full_path(path).c_str(), 0777) == 0);
+}
+
+/**
+ * @author elguesabal
+ * @brief LISTA OS DIRETORIOS NO path RECEBIDO
+ * @param path CAMINHO RECEBIDO PARA CONSULTA
+ * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry CONTENDO OS NOMES E IDENTIFICANDO DIRETORIOS E ARQUIVOS EM CASO DE SUCESSO E SALVA 0 EM errno
+ * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry VAZIA EM CASO DE opendir GERAR UM ERRO
+ * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry VAZIA EM CASO DE readdir GERAR UM ERRO
+*/
+std::vector<Sd::DirectoryEntry>	Sd::list_dir(const char *path) {
+	DIR *dir = opendir(System::full_path(path).c_str());
+	if (dir == NULL) return (std::vector<Sd::DirectoryEntry>());
+	struct dirent *entry;
+	std::vector<Sd::DirectoryEntry> entries;
+	errno = 0;
+	while ((entry = readdir(dir)) != NULL) {
+		Sd::DirectoryEntry	item;
+		item.name = entry->d_name;
+		item.isDirectory = (entry->d_type == DT_DIR);
+		entries.push_back(item);
+	}
+	closedir(dir);
+	if (errno != 0) return (std::vector<Sd::DirectoryEntry>());
+	return (entries);
 }
 
 /**
@@ -136,31 +161,6 @@ bool	Sd::delete_dir(const char *path) {
 		}
 	}
 	return (Sd::remove_dir(path));
-}
-
-/**
- * @author elguesabal
- * @brief LISTA OS DIRETORIOS NO path RECEBIDO
- * @param path CAMINHO RECEBIDO PARA CONSULTA
- * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry CONTENDO OS NOMES E IDENTIFICANDO DIRETORIOS E ARQUIVOS EM CASO DE SUCESSO E SALVA 0 EM errno
- * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry VAZIA EM CASO DE opendir GERAR UM ERRO
- * @return RETORNA UMA LISTA DO STRUCT Sd::DirectoryEntry VAZIA EM CASO DE readdir GERAR UM ERRO
-*/
-std::vector<Sd::DirectoryEntry>	Sd::list_dir(const char *path) {
-	DIR *dir = opendir(System::full_path(path).c_str());
-	if (dir == NULL) return (std::vector<Sd::DirectoryEntry>());
-	struct dirent *entry;
-	std::vector<Sd::DirectoryEntry> entries;
-	errno = 0;
-	while ((entry = readdir(dir)) != NULL) {
-		Sd::DirectoryEntry	item;
-		item.name = entry->d_name;
-		item.isDirectory = (entry->d_type == DT_DIR);
-		entries.push_back(item);
-	}
-	closedir(dir);
-	if (errno != 0) return (std::vector<Sd::DirectoryEntry>());
-	return (entries);
 }
 
 /**

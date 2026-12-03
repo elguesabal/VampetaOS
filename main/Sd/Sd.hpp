@@ -43,10 +43,10 @@ class Sd {
 		// /Sd/directory.cpp
 		static bool							exist_dir(const char *path);
 		static bool							create_dir(const char *path);
+		static std::vector<DirectoryEntry>	list_dir(const char *path);
 		static bool							copy_dir(const char *source, const char *destination);
 		static bool							remove_dir(const char *path);
 		static bool							delete_dir(const char *path);
-		static std::vector<DirectoryEntry>	list_dir(const char *path);
 		static bool							check_directory(const char *path);
 
 		// /Sd/file.cpp

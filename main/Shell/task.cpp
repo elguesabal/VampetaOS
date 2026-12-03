@@ -100,8 +100,10 @@ if (this->command.command == "test") {
 	if (this->command.command == "useradd") this->useradd();
 	else if (this->command.command == "login") this->login();
 	else if (this->command.command == "pwd") this->pwd();
-	else if (this->command.command == "ls") this->printf("a.out VampetaOS.c\n");
-	// else if (this->command.command == "cd") this->cd();
+	else if (this->command.command == "ls") this->ls();
+	else if (this->command.command == "cd") this->cd();
+	// else if (this->command.command == "rm") this->rm(); // CONTINUAR AKI
+	// else if (this->command.command == "rmdir") this->rmdir();
 	else if (this->command.command == "echo") this->echo();
 	else if (this->command.command == "clear") this->clear();
 	else if (this->command.command == "man") this->man();

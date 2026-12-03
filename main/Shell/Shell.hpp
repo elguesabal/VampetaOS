@@ -102,6 +102,15 @@ class Shell {
 		// /Shell/commands/pwd.cpp
 		void		pwd(void);
 
+		// /Shell/commands/ls.cpp
+		int			ls(void);
+		int			ls_list_directory(void);
+		int			ls_list_arguments(void);
+
+		// /Shell/commands/cd.cpp
+		int			cd(void);
+		int			cd_change_directory(const std::string &path);
+
 		// /Shell/commands/echo.cpp
 		int			echo(void);
 
