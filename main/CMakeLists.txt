@@ -38,6 +38,7 @@ idf_component_register(
         "Shell/commands/pwd.cpp"
         "Shell/commands/ls.cpp"
         "Shell/commands/cd.cpp"
+        "Shell/commands/rm.cpp"
         "Shell/commands/echo.cpp"
         "Shell/commands/clear.cpp"
         "Shell/commands/man.cpp"

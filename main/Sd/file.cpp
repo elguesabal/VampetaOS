@@ -35,7 +35,11 @@
 bool	Sd::exist_file(const char *path) {
 	struct stat info;
 	if (stat(System::full_path(path).c_str(), &info) == -1) return (false);
-	return (S_ISREG(info.st_mode));
+	if (!S_ISREG(info.st_mode)) {
+		errno = 0;
+		return (false);
+	}
+	return (true);
 }
 
 /**

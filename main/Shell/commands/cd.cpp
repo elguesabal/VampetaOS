@@ -39,6 +39,7 @@ int	Shell::cd(void) {
 /**
  * @author elguesabal
  * @brief MUDA O DIRETORIO ATUAL
+ * @param path CAMINHO DO NOVO DIRETORIO
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA -1 CASO path ESTEJA VAZIO
  * @return RETORNA -1 CASO O DIRETORIO NAO SEJA ENCONTRADO

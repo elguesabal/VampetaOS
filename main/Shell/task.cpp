@@ -64,8 +64,8 @@ void	Shell::run_shell(void) {
 }
 
 			void	print_command(const Command &command) {
-				::printf("command.command ---> %s\n", command.command.c_str());
-				::printf("command.args ---> { ");
+				::printf("command ---> %s\t", command.command.c_str());
+				::printf("args ---> { ");
 				for (size_t i = 0; i < command.args.size(); i++) {
 					::printf("%s", command.args[i].c_str());
 					if (i + 1 < command.args.size()) ::printf(", ");
@@ -102,7 +102,7 @@ if (this->command.command == "test") {
 	else if (this->command.command == "pwd") this->pwd();
 	else if (this->command.command == "ls") this->ls();
 	else if (this->command.command == "cd") this->cd();
-	// else if (this->command.command == "rm") this->rm(); // CONTINUAR AKI
+	else if (this->command.command == "rm") this->rm();
 	// else if (this->command.command == "rmdir") this->rmdir();
 	else if (this->command.command == "echo") this->echo();
 	else if (this->command.command == "clear") this->clear();

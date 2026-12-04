@@ -111,6 +111,12 @@ class Shell {
 		int			cd(void);
 		int			cd_change_directory(const std::string &path);
 
+		// /Shell/commands/rm.cpp
+		int			rm(void);
+		bool		rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
+		bool		rm_resolve_path(const std::string &operand, std::string &target);
+		bool		rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose);
+
 		// /Shell/commands/echo.cpp
 		int			echo(void);
 

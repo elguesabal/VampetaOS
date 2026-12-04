@@ -32,7 +32,7 @@ class System {
 
 		// /System/path.cpp
 		static std::string	full_path(const char *path);
-
+		static std::string	normalize_path(const char *path);
 	private:
 		// /System/directory.cpp
 		static bool			check_dir(void);

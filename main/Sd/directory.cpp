@@ -30,8 +30,12 @@
 */
 bool	Sd::exist_dir(const char *path) {
 	struct stat info;
-	if (stat(System::full_path(path).c_str(), &info) != 0) return (false);
-	return (S_ISDIR(info.st_mode));
+	if (stat(System::full_path(path).c_str(), &info) == -1) return (false);
+	if (!S_ISDIR(info.st_mode)) {
+		errno = 0;
+		return (false);
+	}
+	return (true);
 }
 
 /**
@@ -151,6 +155,7 @@ bool	Sd::delete_dir(const char *path) {
 	std::vector<Sd::DirectoryEntry> entries = Sd::list_dir(path);
 	if (errno != 0) return (false);
 	for (size_t i = 0; i < entries.size(); i++) {
+		if (entries[i].name == "." || entries[i].name == "..") continue;
 		std::string entry_path = std::string(path);
 		if (!entry_path.empty() && entry_path[entry_path.size() - 1] != '/') entry_path += '/';
 		entry_path += entries[i].name;
