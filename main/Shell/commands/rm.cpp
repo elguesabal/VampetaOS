@@ -21,12 +21,9 @@
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO rm
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
- * @return RETORNA 1 SE NAO OUVER ARGUMENTOS INDICANDO O PATH
- * @return RETORNA 1 SE O PATH RECEBIDO FOR INVALIDO
- * @return RETORNA 1 SE O PATH RECEBIDO FOR O DIRETORIO RAIZ DO SISTEMA /
- * @return RETORNA 1 SE ALGUM PATH NAO FOR UM DIRETORIO OU ARQUIVO
- * @return RETORNA 1 SE delete_dir OU remove_dir FALHAREM
- * @return RETORNA 1 SE delete_file FALHAR
+ * @return RETORNA 1 SE rm_parse_args FALHAR
+ * @return RETORNA 1 SE rm_resolve_path FALHAR
+ * @return RETORNA 1 SE rm_remove_target FALHAR
 */
 int	Shell::rm(void) {
 	bool force = false;
@@ -103,7 +100,7 @@ bool	Shell::rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, 
  * @param operand CAMINHO RECEBIDO COMO ARGUMENTO DO COMANDO
  * @param target REFERENCIA QUE ARMAZENA O CAMINHO ABSOLUTO E NORMALIZADO
  * @return RETORNA true SE O PATH FOR VALIDO
- * @return RETORNA false SE operando FOR UMA STRING VAZIA
+ * @return RETORNA false SE operand FOR UMA STRING VAZIA
  * @return RETORNA false SE O PATH RESOLVIDO FOR UMA STRING VAZIA
  * @return RETORNA false SE O PATH RECEBIDO FOR O DIRETORIO RAIZ DO SISTEMA /
 */
@@ -143,9 +140,10 @@ bool	Shell::rm_resolve_path(const std::string &operand, std::string &target) {
  * @param verbose INDICA SE A FLAG -v ESTA ATIVA, EXIBINDO INFORMACOES SOBRE AS REMOCOES REALIZADAS
  * @return RETORNA true SE O PATH FOR REMOVIDO COM SUCESSO
  * @return RETORNA false SE PATH NAO FOR ENCONTRADO
- * @return RETORNA false SE delete_dir OU remove_dir FALHAREM
- * @return RETORNA false SE O PATH APONTAR PARA UM DIRETORIO E NAO FOR USADO AS FLAGS CORRETAS
- * @return RETORNA false SE 
+ * @return RETORNA false SE delete_dir FALHAR
+ * @return RETORNA false SE remove_dir FALHAR
+ * @return RETORNA false SE delete_file FALHAR
+ * @return RETORNA false SE O PATH NAO APONTAR PARA UM ARQUIVO OU DIRETORIO
 */
 bool	Shell::rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose) {
 	struct stat info;

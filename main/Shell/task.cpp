@@ -102,8 +102,9 @@ if (this->command.command == "test") {
 	else if (this->command.command == "pwd") this->pwd();
 	else if (this->command.command == "ls") this->ls();
 	else if (this->command.command == "cd") this->cd();
+	else if (this->command.command == "mkdir") this->mkdir();
 	else if (this->command.command == "rm") this->rm();
-	// else if (this->command.command == "rmdir") this->rmdir();
+	else if (this->command.command == "rmdir") this->rmdir();
 	else if (this->command.command == "echo") this->echo();
 	else if (this->command.command == "clear") this->clear();
 	else if (this->command.command == "man") this->man();

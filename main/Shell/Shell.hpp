@@ -111,11 +111,24 @@ class Shell {
 		int			cd(void);
 		int			cd_change_directory(const std::string &path);
 
+		// /Shell/commands/mkdir.cpp
+		int			mkdir(void);
+		bool		mkdir_parse_args(bool &parents, std::vector<std::string> &operands);
+		bool		mkdir_resolve_path(const std::string &operand, std::string &target);
+		bool		mkdir_create_target(const std::string &target);
+		bool		mkdir_create_parents(const std::string &target);
+
 		// /Shell/commands/rm.cpp
 		int			rm(void);
 		bool		rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
 		bool		rm_resolve_path(const std::string &operand, std::string &target);
 		bool		rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose);
+
+		// /Shell/commands/rmdir.cpp
+		int			rmdir(void);
+		bool		rmdir_parse_args(bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands);
+		bool		rmdir_resolve_path(const std::string &operand, std::string &target);
+		bool		rmdir_remove_target(const std::string &target, const std::string &operand, bool verbose, bool ignore_non_empty);
 
 		// /Shell/commands/echo.cpp
 		int			echo(void);
