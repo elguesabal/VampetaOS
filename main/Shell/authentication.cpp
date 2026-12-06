@@ -86,10 +86,10 @@ esp_err_t	Shell::create_user_shell(void) {
 	this->command.args.push_back("-c");
 	this->command.args.push_back(name);
 	this->command.args.push_back(user);
-	if (this->useradd() != 0) return (ESP_FAIL); // AINDA TA DANDO PROBLEMA NA CRIACAO DO PRIMEIRO USUARIO E COPIAR /etc/skel
-// DEU ERRO NA CRIACAO DO USUARIO? O TERMINAL TRAVOU APOS ISSO // VERIFICAR ISSO AMANHA
-	this->logged_in = true;
+	if (this->useradd() != 0) return (ESP_FAIL);
 	this->user = user;
 	this->path = "/home/" + user;
+	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?
+	this->logged_in = true;
 	return (ESP_OK);
 }

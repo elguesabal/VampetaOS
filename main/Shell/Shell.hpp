@@ -96,6 +96,9 @@ class Shell {
 		int			useradd_create_user(const std::string &user, const std::string &comment);
 		int			useradd_create_directory(const std::string &user);
 
+		// /Shell/commands/passwd.cpp
+		int			passwd(void);
+
 		// /Shell/commands/login.cpp
 		void		login(void);
 

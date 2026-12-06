@@ -34,6 +34,7 @@ idf_component_register(
         "Shell/output.cpp"
         "Shell/authentication.cpp"
         "Shell/commands/useradd.cpp"
+        "Shell/commands/passwd.cpp"
         "Shell/commands/login.cpp"
         "Shell/commands/pwd.cpp"
         "Shell/commands/ls.cpp"

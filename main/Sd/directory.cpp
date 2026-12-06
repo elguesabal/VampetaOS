@@ -112,8 +112,8 @@ bool	Sd::copy_dir(const char *source, const char *destination) {
 	if (errno != 0) return (false);
 	for (size_t i = 0; i < entries.size(); i++) {
 		if (entries[i].name == "." || entries[i].name == "..") continue;
-		std::string src_path = src;
-		std::string dst_path = dst;
+		std::string src_path = source;
+		std::string dst_path = destination;
 		if (src_path[src_path.size() - 1] != '/') src_path += '/';
 		if (dst_path[dst_path.size() - 1] != '/') dst_path += '/';
 		src_path += entries[i].name;
@@ -129,6 +129,55 @@ bool	Sd::copy_dir(const char *source, const char *destination) {
 	}
 	return (true);
 }
+// bool	Sd::copy_dir(const char *source, const char *destination) {
+// 	if (source == NULL || destination == NULL) {
+// 		errno = EINVAL;
+// 		return (false);
+// 	}
+
+// 	std::string src = System::full_path(source);
+// 	std::string dst = System::full_path(destination);
+// 	if (src == dst) {
+// 		errno = EINVAL;
+// 		return (false);
+// 	}
+// 	if (!Sd::exist_dir(source)) {
+// 		errno = ENOTDIR;
+// 		return (false);
+// 	}
+// 	if (Sd::exist_file(destination) || Sd::exist_dir(destination)) {
+// 		errno = EEXIST;
+// 		return (false);
+// 	}
+// 	if (!Sd::create_dir(destination)) return (false);
+
+// 	std::vector<Sd::DirectoryEntry> entries = Sd::list_dir(source);
+// 	if (errno != 0) return (false);
+
+// 	for (size_t i = 0; i < entries.size(); i++) {
+// 		if (entries[i].name == "." || entries[i].name == "..") continue;
+
+// 		std::string src_path = source;
+// 		std::string dst_path = destination;
+
+// 		if (!src_path.empty() && src_path[src_path.size() - 1] != '/') src_path += '/';
+// 		if (!dst_path.empty() && dst_path[dst_path.size() - 1] != '/') dst_path += '/';
+
+// 		src_path += entries[i].name;
+// 		dst_path += entries[i].name;
+
+// 		if (Sd::exist_dir(src_path.c_str())) {
+// 			if (!Sd::copy_dir(src_path.c_str(), dst_path.c_str())) return (false);
+// 		} else if (Sd::exist_file(src_path.c_str())) {
+// 			if (!Sd::copy_file(src_path.c_str(), dst_path.c_str())) return (false);
+// 		} else {
+// 			errno = EINVAL;
+// 			return (false);
+// 		}
+// 	}
+// 	return (true);
+// }
+
 
 /**
  * @author elguesabal

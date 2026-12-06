@@ -58,13 +58,19 @@ int	Shell::useradd(void) {
 		this->printf("useradd: missing username\n");
 		return (1);
 	}
-	int ret = Shell::useradd_verify_directory(user);
-	if (ret != 0) return (ret);
-	ret = Shell::useradd_create_user(user, comment);
-	if (ret != 0) return (ret);
+	if (Shell::useradd_verify_directory(user) != 0) {
+		this->printf("useradd: %s\n", strerror(errno));
+		return (1);
+	}
+	if (Shell::useradd_create_user(user, comment) != 0) {
+		this->printf("useradd: %s\n", strerror(errno));
+		return (1);
+	}
 	if (create_home) {
-		ret = Shell::useradd_create_directory(user);
-		if (ret != 0) return (ret);
+		if (Shell::useradd_create_directory(user) != 0) {
+			this->printf("useradd: %s\n", strerror(errno));
+			return (1);
+		}
 	}
 	return (0);
 }
@@ -88,13 +94,11 @@ int	Shell::useradd_verify_directory(const std::string &user) {
  * @brief METODO RESPONSAVEL POR CRIAR O USUARIO EM /etc/passwd
  * @return RETORNA 0 SE O USUARIO FOR CRIADO CORRETAMENTE
  * @return RETORNA -1 CASO write_file_append FALHAR
- * @return RETORNA -1 CASO copy_dir FALHAR
 */
 int	Shell::useradd_create_user(const std::string &user, const std::string &comment) {
 	if (!Sd::write_file_append("/etc/passwd", (user + ":" + "x" + ":" + comment + ":/home/" + user + "\n").c_str())) return (1);
 // username:password:UID:GID:GECOS:HOME:SHELL
 // username:password:GECOS:HOME
-	if (!Sd::copy_dir("/etc/skel", ("/home/" + user).c_str())) return (1);
 	return (0);
 }
 
@@ -102,9 +106,9 @@ int	Shell::useradd_create_user(const std::string &user, const std::string &comme
  * @author elguesabal
  * @brief METODO RESPONSAVEL POR CRIAR O DIRETORIO DO USUARIO
  * @return RETORNA 0 SE O DIRETORIO FOR CRIADO CORRETAMENTE
- * @return RETORNA -1 create_dir FALHAR
+ * @return RETORNA -1 CASO copy_dir FALHAR
 */
 int	Shell::useradd_create_directory(const std::string &user) {
-	if (!Sd::create_dir(("/home/" + user).c_str())) return (1);
+	if (!Sd::copy_dir("/etc/skel", ("/home/" + user).c_str())) return (1);
 	return (0);
 }
