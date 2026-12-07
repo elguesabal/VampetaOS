@@ -98,6 +98,9 @@ class Shell {
 
 		// /Shell/commands/passwd.cpp
 		int			passwd(void);
+		bool		passwd_user_exists(const std::string &user);
+		bool		passwd_change_password(void);
+		bool		passwd_set_password(void);
 
 		// /Shell/commands/login.cpp
 		void		login(void);
@@ -135,6 +138,9 @@ class Shell {
 
 		// /Shell/commands/echo.cpp
 		int			echo(void);
+
+		// /Shell/commands/cat.cpp
+		int			cat(void);
 
 		// /Shell/commands/clear.cpp
 		void		clear(void);
