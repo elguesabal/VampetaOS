@@ -33,6 +33,11 @@ class System {
 		// /System/path.cpp
 		static std::string	full_path(const char *path);
 		static std::string	normalize_path(const char *path);
+
+		// /System/time.cpp
+		static bool			update_time(void);
+		static struct tm	get_local_time(void);
+
 	private:
 		// /System/directory.cpp
 		static bool			check_dir(void);

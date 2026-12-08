@@ -135,10 +135,7 @@ bool	Wifi::connect(void) {
 		return (false);
 	}
 	EventBits_t bits = xEventGroupWaitBits(Wifi::wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT, pdFALSE, pdFALSE, pdMS_TO_TICKS(20000));
-	if (bits & WIFI_CONNECTED_BIT) {
-		printf("Wi-Fi connected: %s\n", Wifi::ip().c_str());
-		return (true);
-	}
+	if (bits & WIFI_CONNECTED_BIT) return (true);
 	if (bits & WIFI_FAIL_BIT) {
 		printf("Failed to connect to Wi-Fi\n");
 	} else {

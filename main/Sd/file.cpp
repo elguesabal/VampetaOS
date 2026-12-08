@@ -235,8 +235,8 @@ bool	Sd::write_file_truncate(const char *path, const char *content) {
  * @param content VALOR QUE VAI SER ADICIONADO AO FINAL DO ARQUIVO
  * @return RETORNA true CASO O ARQUIVO SEJA ESCRITO CORRETAMENTE
  * @return RETORNA false CASO O ARGUMENTO content SEJA NULL
- * @return RETORNA false CASO A FUNCAO open RETORNE GERE UM ERRO
- * @return RETORNA false CASO A FUNCAO write RETORNE GERE UM ERRO
+ * @return RETORNA false CASO A FUNCAO open FALHE
+ * @return RETORNA false CASO A FUNCAO write FALHE
  * @return RETORNA false CASO A FUNCAO write ESCREVA MENOS BYTES DO ENVIADO
 */
 bool	Sd::write_file_append(const char *path, const char *content) {

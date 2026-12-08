@@ -9,6 +9,7 @@ idf_component_register(
         "System/directory.cpp"
         "System/flash.cpp"
         "System/path.cpp"
+        "System/time.cpp"
         "Wifi/wifi.cpp"
         "Wifi/directory.cpp"
         "Wifi/connect.cpp"
@@ -63,6 +64,7 @@ idf_component_register(
         fatfs
         esp_wifi
         esp_http_server
+        esp_netif
 
     EMBED_TXTFILES
         "WebServer/pages_error/not_found.html"

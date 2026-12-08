@@ -35,5 +35,9 @@ extern "C" void	app_main(void) {
 	if (!HttpServer::init_httpserver()) return;
 	if (!WebTerminal::init_webterminal()) return;
 	if (!Shell::init_shell()) return;
+	printf("\n");
+	struct tm time_info = System::get_local_time();
+	printf("System time: %02d/%02d/%04d %02d:%02d:%02d\n", time_info.tm_mday, time_info.tm_mon + 1, time_info.tm_year + 1900, time_info.tm_hour, time_info.tm_min, time_info.tm_sec);
+	printf("Ip: %s\n", Wifi::ip().c_str());
 	printf("VampetaOS\n");
 }

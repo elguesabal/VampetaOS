@@ -93,12 +93,17 @@ int	Shell::useradd_verify_directory(const std::string &user) {
  * @author elguesabal
  * @brief METODO RESPONSAVEL POR CRIAR O USUARIO EM /etc/passwd
  * @return RETORNA 0 SE O USUARIO FOR CRIADO CORRETAMENTE
- * @return RETORNA -1 CASO write_file_append FALHAR
+ * @return RETORNA 1 CASO write_file_append FALHAR
+ * @return RETORNA 1 CASO time FALHAR
 */
 int	Shell::useradd_create_user(const std::string &user, const std::string &comment) {
 	if (!Sd::write_file_append("/etc/passwd", (user + ":" + "x" + ":" + comment + ":/home/" + user + "\n").c_str())) return (1);
 // username:password:UID:GID:GECOS:HOME:SHELL
 // username:password:GECOS:HOME
+	time_t timestamp = time(NULL);
+    if (timestamp < 0) return (1);
+	long lastchg = timestamp / 86400;
+	if (!Sd::write_file_append("/etc/shadow", (user + ":!:" + std::to_string(lastchg) + ":0:99999:7:::\n").c_str())) return (1);
 	return (0);
 }
 

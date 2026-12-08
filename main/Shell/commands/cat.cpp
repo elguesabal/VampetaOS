@@ -21,7 +21,6 @@
 */
 int	Shell::cat(void) {
 	std::string content;
-	Sd::read_file((this->path + "/" + this->command.args[0]).c_str(), content);
-	this->printf("%s", content.c_str());
+	if (Sd::read_file((this->path + "/" + this->command.args[0]).c_str(), content)) this->printf("%s\n", content.c_str());
 	return (0);
 }

@@ -33,6 +33,7 @@ bool	Wifi::init_wifi(void) {
 	if (!Wifi::init()) return (false);
 	if (!Wifi::register_events()) return (false);
 	if (!Wifi::connect()) return (false);
+	if (!System::update_time()) return (false);
 	printf("Wifi: OK\n");
 	return (true);
 }
