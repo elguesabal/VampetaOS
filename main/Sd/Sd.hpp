@@ -60,6 +60,8 @@ class Sd {
 		static bool							write_file_truncate(const char *path, const char *content);
 		static bool							write_file_append(const char *path, const char *content);
 		static bool							read_file(const char *path, std::string &content);
+		static std::string					read_file(const char *path);
+		static std::vector<std::string>		read_file_lines(const char *path);
 		static bool							delete_file(const char *path);
 		static bool							check_file(const char *path);
 		static bool							check_file(const char *path, const char *text);

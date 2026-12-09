@@ -98,9 +98,11 @@ class Shell {
 
 		// /Shell/commands/passwd.cpp
 		int			passwd(void);
-		bool		passwd_user_exists(const std::string &user);
-		bool		passwd_change_password(void);
-		bool		passwd_set_password(void);
+		std::string	passwd_get_user_line(std::vector<std::string> &shadow);
+		bool		passwd_user_has_password(const std::string &shadow_user);
+		bool		passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user);
+		bool		passwd_change_password(std::vector<std::string> &shadow, const std::string &shadow_user);
+		bool		passwd_update_shadow(std::vector<std::string> &shadow, const std::string &shadow_user, const std::string &password);
 
 		// /Shell/commands/login.cpp
 		void		login(void);

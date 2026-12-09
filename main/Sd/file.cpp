@@ -263,13 +263,12 @@ bool	Sd::write_file_append(const char *path, const char *content) {
 
 /**
  * @author elguesabal
- * @brief ESCREVE AO FINAL DO ARQUIVO
+ * @brief LE UM ARQUIVO E ARMAZENA ELE DENTRO DE content
  * @param path CAMINHO QUE DESEJA LER O ARQUIVO
  * @param content REFERENCIA QUE VAI ARMAZENAR O CONTEUDO DO ARQUIVO
  * @return RETORNA true CASO O ARQUIVO SEJA LIDO CORRETAMENTE
  * @return RETORNA false CASO A FUNCAO open RETORNE GERE UM ERRO
- * @return RETORNA false CASO A FUNCAO write RETORNE GERE UM ERRO
- * @return RETORNA false CASO A FUNCAO write ESCREVA MENOS BYTES DO ENVIADO
+ * @return RETORNA false CASO A FUNCAO read RETORNE GERE UM ERRO
 */
 bool	Sd::read_file(const char *path, std::string &content) {
 	int fd = open(System::full_path(path).c_str(), O_RDONLY);
@@ -281,6 +280,40 @@ bool	Sd::read_file(const char *path, std::string &content) {
 	close(fd);
 	if (bytes == -1) return (false);
 	return (true);
+}
+
+/**
+ * @author elguesabal
+ * @brief LE UM ARQUIVO E RETORNA O CONTEUDO
+ * @param path CAMINHO QUE DESEJA LER O ARQUIVO
+ * @return RETORNA UMA STRING CONTENDO O CONTEUDO DO ARQUIVO
+ * @return RETORNA UMA STRING VAZIA SE read_file FALHAR
+*/
+std::string	Sd::read_file(const char *path) {
+	std::string content;
+	if (!Sd::read_file(path, content)) return ("");
+	return (content);
+}
+
+/**
+ * @author elguesabal
+ * @brief LE UM ARQUIVO E RETORNA O CONTEUDO
+ * @param path CAMINHO QUE DESEJA LER O ARQUIVO
+ * @return RETORNA UM VECTOR CONTENDO UMA LINHA EM CADA POSICAO
+ * @return RETORNA UM VECTOR VAZIO SE read_file FALHAR
+*/
+std::vector<std::string>	Sd::read_file_lines(const char *path) {
+	std::string content = Sd::read_file(path);
+	std::vector<std::string> lines;
+	if (content.empty()) return (lines);
+	size_t start = 0;
+	size_t end;
+	while ((end = content.find('\n', start)) != std::string::npos) {
+		lines.push_back(content.substr(start, end - start));
+		start = end + 1;
+	}
+	if (start <= content.size()) lines.push_back(content.substr(start));
+	return (lines);
 }
 
 /**
