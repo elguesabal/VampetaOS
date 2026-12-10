@@ -25,8 +25,9 @@
 */
 esp_err_t	Shell::authentication_shell(void) {
 	this->printf("VampetaOS 1.0 tty%d\n\n", 0);
+	std::vector<std::string> passwd = Sd::read_file_lines("/etc/passwd");
 	while (!this->logged_in) {
-		if (Sd::size_file("/etc/passwd") > 0) {
+		if (passwd.size() > 1) {
 			if (this->login_shell() != ESP_OK) return (ESP_FAIL);
 		} else {
 			if (this->create_user_shell() != ESP_OK) return (ESP_FAIL);
@@ -87,9 +88,18 @@ esp_err_t	Shell::create_user_shell(void) {
 	this->command.args.push_back(name);
 	this->command.args.push_back(user);
 	if (this->useradd() != 0) return (ESP_FAIL);
-	this->user = user;
+	this->user = user;	// DEVO LER O ARQUIVO /etc/passwd E TIRAR ESSAS INFORMACOES DE LA
 	this->path = "/home/" + user;
-	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?
+	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?		// FALTA SALVAR A SENHA
 	this->logged_in = true;
+
+// this->user = passwd_user
+// this->password = passwd_password
+// this->uid = passwd_uid
+// this->gid = passwd_gid
+// this->gecos = passwd_gecos
+// this->path = passwd_home
+// username:password:UID:GID:GECOS:HOME
+
 	return (ESP_OK);
 }

@@ -96,19 +96,18 @@ bool	Shell::passwd_user_has_password(const std::string &shadow_user) {
  * @return RETORNA false SE passwd_update_shadow FALHAR
 */
 bool	Shell::passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user) {
-::printf("NAO TEM SENHA\n");
 	std::string password = this->readline("New password: ");
 	std::string confirm_password = this->readline("Confirm password: ");
 	if (password.empty() && confirm_password.empty()) {
-		this->printf("No password has been supplied.\n");
+		this->printf("No password has been supplied\n");
 		return (false);
 	}
 	if (password != confirm_password) {
-		this->printf("Sorry, passwords do not match.\n");
+		this->printf("Sorry, passwords do not match\n");
 		return (false);
 	}
 	if (!this->passwd_update_shadow(shadow, shadow_user, password)) {
-		this->printf("passwd: Authentication token manipulation error.\n");
+		this->printf("passwd: Authentication token manipulation error\n");
 		return (false);
 	}
 	return (true);
@@ -119,21 +118,38 @@ bool	Shell::passwd_set_password(std::vector<std::string> &shadow, const std::str
  * @brief METODO QUE TROCA A SENHA DE UM USUARIO JA COM SENHA
  * @param shadow CONTEUDO DO ARQUIVO /etc/shadow ARMAZENADO EM UM VECTOR
  * @param shadow_user LINHA CORRESPONDENTE AO USUARIO NO ARQUIVO /etc/shadow
-//  * @return RETORNA true SE O USUARIO TIVER UMA SENHA DEFINIDA
-//  * @return RETORNA false SE read_file FALHAR
-//  * @return RETORNA false SE O USUARIO NAO TIVER UMA SENHA DEFINIDA
+ * @return RETORNA true SE A SENHA FOR ALTERADA COM SUCESSO
+ * @return RETORNA false FOR UM USUARIO INVALIDO E NAO TIVER 2 SEPARADORES ":"
+ * @return RETORNA false SE A SENHA ATUAL INFORMADA NAO CORRESPONDER A SENHA ATUAL RESGISTRADA EM /etc/shadow
+ * @return RETORNA false SE NENHUMA SENHA FOR INFORMADA
+ * @return RETORNA false SE A NOVA SENHA E A SENHA DE CONFIRMACAO NAO FOREM IDENTICAS
+ * @return RETORNA false SE passwd_update_shadow FALHAR
 */
 bool	Shell::passwd_change_password(std::vector<std::string> &shadow, const std::string &shadow_user) {
-::printf("TEM SENHA\n");
 	std::string current_password = this->readline("Current password: ");
+	size_t separator1 = shadow_user.find(':');
+	size_t separator2 = shadow_user.find(':', separator1 + 1);
+	if (separator1 == std::string::npos || separator2 == std::string::npos) {
+		errno = EINVAL;
+		return (false);
+	}
+	std::string stored_password = shadow_user.substr(separator1 + 1, separator2 - separator1 - 1);
+	if (stored_password != current_password) {
+		this->printf("passwd: Authentication token manipulation error\n");
+		return (false);
+	}
 	std::string new_password = this->readline("New password: ");
 	std::string retype_password = this->readline("Retype new password: ");
-
-// FAZER VERIFICACOES AKI
-// ...
-
+	if (new_password.empty() && retype_password.empty()) {
+		this->printf("No password has been supplied\n");
+		return (false);
+	}
+	if (new_password != retype_password) {
+		this->printf("Sorry, passwords do not match\n");
+		return (false);
+	}
 	if (!this->passwd_update_shadow(shadow, shadow_user, new_password)) {
-		this->printf("passwd: Authentication token manipulation error.\n");
+		this->printf("passwd: Authentication token manipulation error\n");
 		return (false);
 	}
 	return (true);
@@ -147,6 +163,7 @@ bool	Shell::passwd_change_password(std::vector<std::string> &shadow, const std::
  * @return RETORNA true SE O ARQUIVO FOR ATUALIZADO COM SUCESSO
  * @return RETORNA false SE shadow FOR UM VECTOR VAZIO
  * @return RETORNA false SE shadow_user FOR UMA STRING VAZIA
+ * @return RETORNA false SE time FALHAR
  * @return RETORNA false SE password FOR UMA STRING VAZIA
  * @return RETORNA false FOR UM USUARIO INVALIDO E NAO TIVER 1 SEPARADOR ":"
  * @return RETORNA false FOR UM USUARIO INVALIDO E NAO TIVER 2 SEPARADORES ":"
@@ -159,10 +176,7 @@ bool	Shell::passwd_update_shadow(std::vector<std::string> &shadow, const std::st
 		return (false);
 	}
 	time_t timestamp = time(NULL);
-	if (timestamp < 1577836800) {
-		errno = EINVAL;
-		return (false);
-	}
+	if (timestamp == -1) return (1);
 	size_t separator1 = shadow_user.find(':');
 	if (separator1 == std::string::npos) return (false);
 	size_t separator2 = shadow_user.find(':', separator1 + 1);
@@ -184,7 +198,3 @@ bool	Shell::passwd_update_shadow(std::vector<std::string> &shadow, const std::st
 	shadow[index] = updated_line;
 	return (true);
 }
-
-// passwd: password updated successfully
-// passwd: Authentication token manipulation error
-// passwd: password unchanged

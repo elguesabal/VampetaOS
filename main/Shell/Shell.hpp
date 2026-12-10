@@ -48,11 +48,16 @@ class Shell {
 		TaskHandle_t		task;
 		QueueHandle_t		queue;
 		bool				logged_in;
-		// bool				sudo;
 		std::string			user;
+		std::string			password;
+		uid_t				uid;
+		gid_t				gid;
+		std::string			gecos;
+		std::string			home;
 		std::string			path;
-		// std::vector<std::string>	environment;
+// std::vector<std::string>	environment;
 		Command				command;
+		// bool				sudo;
 
 	public:
 		// /Shell/shell.cpp

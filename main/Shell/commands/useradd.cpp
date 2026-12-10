@@ -21,15 +21,25 @@
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO useradd
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
- * @return RETORNA -1 SE A FLAG -c FOR ENVIADA MAS NAO OUVER PROXIMO ARGUMENTO
- * @return RETORNA -1 SE EXISTIR UMA FLAG NAO EXISTENTE
- * @return RETORNA -1 SE O user FOR PASSADO DUAS VEZES OU DOIS ARGUMENTOS SEM ACOMPANHAMENTO DE FLAG FOREM PASSADOS
- * @return RETORNA -1 SE AO FIM DOS ARGUMENTOS user AINDA CONTINUAR VAZIO
+ * @return RETORNA 1 SE O ARQUIVO /etc/passwd NAO EXISTIR
+ * @return RETORNA 1 SE O ARQUIVO /etc/shadow NAO EXISTIR
+ * @return RETORNA 1 SE A FLAG -c FOR ENVIADA MAS NAO OUVER PROXIMO ARGUMENTO
+ * @return RETORNA 1 SE EXISTIR UMA FLAG NAO EXISTENTE
+ * @return RETORNA 1 SE O user FOR PASSADO DUAS VEZES OU DOIS ARGUMENTOS SEM ACOMPANHAMENTO DE FLAG FOREM PASSADOS
+ * @return RETORNA 1 SE AO FIM DOS ARGUMENTOS user AINDA CONTINUAR VAZIO
  * @return RETORNA ret SE useradd_verify_directory RETORNAR ALGO DIFERENTE DE 0
  * @return RETORNA ret SE useradd_create_user RETORNAR ALGO DIFERENTE DE 0
  * @return RETORNA ret SE useradd_create_directory RETORNAR ALGO DIFERENTE DE 0
 */
 int	Shell::useradd(void) {
+	if (!Sd::exist_file("/etc/passwd")) {
+		this->printf("useradd: useradd: cannot open /etc/passwd\n");
+		return (1);
+	}
+	if (!Sd::exist_file("/etc/shadow")) {
+		this->printf("useradd: useradd: cannot open /etc/shadow\n");
+		return (1);
+	}
 	bool create_home = false;
 	std::string comment;
 	std::string user;
@@ -97,13 +107,13 @@ int	Shell::useradd_verify_directory(const std::string &user) {
  * @return RETORNA 1 CASO time FALHAR
 */
 int	Shell::useradd_create_user(const std::string &user, const std::string &comment) {
-	if (!Sd::write_file_append("/etc/passwd", (user + ":" + "x" + ":" + comment + ":/home/" + user + "\n").c_str())) return (1);
-// username:password:UID:GID:GECOS:HOME:SHELL
-// username:password:GECOS:HOME
+	uid_t uid = 1000; // FALTA FAZER UM UID E GID EXCLUSIVOS PARA CADA USUARIO
+	gid_t gid = 1000;
+	if (!Sd::write_file_append("/etc/passwd", ("\n" + user + ":" + "x" + ":" + std::to_string(uid) + ":" + std::to_string(gid) + ":" + comment + ":/home/" + user).c_str())) return (1);
+// username:password:UID:GID:GECOS:HOME
 	time_t timestamp = time(NULL);
-    if (timestamp < 0) return (1);
-	long lastchg = timestamp / 86400;
-	if (!Sd::write_file_append("/etc/shadow", (user + ":!:" + std::to_string(lastchg) + ":0:99999:7:::\n").c_str())) return (1);
+	if (timestamp == -1) return (1);
+	if (!Sd::write_file_append("/etc/shadow", ("\n" + user + ":!:" + std::to_string(timestamp / 86400) + ":0:99999:7:::").c_str())) return (1);
 	return (0);
 }
 
