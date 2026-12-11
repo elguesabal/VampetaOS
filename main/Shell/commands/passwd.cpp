@@ -99,11 +99,11 @@ bool	Shell::passwd_set_password(std::vector<std::string> &shadow, const std::str
 	std::string password = this->readline("New password: ");
 	std::string confirm_password = this->readline("Confirm password: ");
 	if (password.empty() && confirm_password.empty()) {
-		this->printf("No password has been supplied\n");
+		this->printf("passwd: No password has been supplied\n");
 		return (false);
 	}
 	if (password != confirm_password) {
-		this->printf("Sorry, passwords do not match\n");
+		this->printf("passwd: Sorry, passwords do not match\n");
 		return (false);
 	}
 	if (!this->passwd_update_shadow(shadow, shadow_user, password)) {
@@ -141,11 +141,11 @@ bool	Shell::passwd_change_password(std::vector<std::string> &shadow, const std::
 	std::string new_password = this->readline("New password: ");
 	std::string retype_password = this->readline("Retype new password: ");
 	if (new_password.empty() && retype_password.empty()) {
-		this->printf("No password has been supplied\n");
+		this->printf("passwd: No password has been supplied\n");
 		return (false);
 	}
 	if (new_password != retype_password) {
-		this->printf("Sorry, passwords do not match\n");
+		this->printf("passwd: Sorry, passwords do not match\n");
 		return (false);
 	}
 	if (!this->passwd_update_shadow(shadow, shadow_user, new_password)) {
@@ -160,6 +160,7 @@ bool	Shell::passwd_change_password(std::vector<std::string> &shadow, const std::
  * @brief ATUALIZA O ARQUIVO /etc/shadow
  * @param shadow CONTEUDO DO ARQUIVO /etc/shadow ARMAZENADO EM UM VECTOR
  * @param shadow_user LINHA CORRESPONDENTE AO USUARIO NO ARQUIVO /etc/shadow
+ * @param password NOVA SENHA DO USUARIO
  * @return RETORNA true SE O ARQUIVO FOR ATUALIZADO COM SUCESSO
  * @return RETORNA false SE shadow FOR UM VECTOR VAZIO
  * @return RETORNA false SE shadow_user FOR UMA STRING VAZIA

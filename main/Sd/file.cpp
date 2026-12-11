@@ -12,9 +12,13 @@
   |  create_file                                                               |
   |  create_file                                                               |
   |  copy_file                                                                 |
+  |  open_file_truncate                                                        |
+  |  open_file_append                                                          |
   |  write_file_truncate                                                       |
   |  write_file_append                                                         |
   |  read_file                                                                 |
+  |  read_file                                                                 |
+  |  read_file_lines                                                           |
   |  delete_file                                                               |
   |  check_file                                                                |
   |  check_file                                                                |

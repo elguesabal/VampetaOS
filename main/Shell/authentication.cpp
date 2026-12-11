@@ -10,6 +10,8 @@
   |  authentication_shell                                                      |
   |  login_shell                                                               |
   |  create_user_shell                                                         |
+  |  get_user_passwd                                                           |
+  |  save_user_shell                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -88,18 +90,83 @@ esp_err_t	Shell::create_user_shell(void) {
 	this->command.args.push_back(name);
 	this->command.args.push_back(user);
 	if (this->useradd() != 0) return (ESP_FAIL);
-	this->user = user;	// DEVO LER O ARQUIVO /etc/passwd E TIRAR ESSAS INFORMACOES DE LA
-	this->path = "/home/" + user;
-	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?		// FALTA SALVAR A SENHA
-	this->logged_in = true;
-
-// this->user = passwd_user
-// this->password = passwd_password
-// this->uid = passwd_uid
-// this->gid = passwd_gid
-// this->gecos = passwd_gecos
-// this->path = passwd_home
+	std::string passwd_user = this->get_user_passwd(user);
+	// this->user = user;	// DEVO LER O ARQUIVO /etc/passwd E TIRAR ESSAS INFORMACOES DE LA
+// this->user = ???;
+// this->password = ???;
+// this->uid = ???;
+// this->gid = ???;
+// this->gecos = ???;
+// this->home = ???;
 // username:password:UID:GID:GECOS:HOME
+	// this->path = "/home/" + user;
 
+	// this.command.command = "passwd";
+	// this->command.args.clear();
+	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?		// FALTA SALVAR A SENHA
+	if (!this->save_user_shell(passwd_user)) return (ESP_FAIL); // PAREI AKI TESTANDO ESSE METODO
+::printf("user: %s\n", this->user.c_str());
+::printf("password: %s\n", this->password.c_str());
+::printf("uid: %u\n", static_cast<unsigned int>(this->uid));
+::printf("gid: %u\n", static_cast<unsigned int>(this->gid));
+::printf("gecos: %s\n", this->gecos.c_str());
+::printf("home: %s\n", this->home.c_str());
+::printf("path: %s\n", this->path.c_str());
+
+
+	std::vector<std::string> shadow = Sd::read_file_lines("/etc/shadow");
+	std::string shadow_user = this->passwd_get_user_line(shadow);
+	if (shadow_user.empty()) {
+		this->printf("user not found in /etc/shadow file\n");
+		return (ESP_FAIL);
+	}
+	if (!this->passwd_update_shadow(shadow, shadow_user, password)) {
+		this->printf("passwd: Authentication token manipulation error\n");
+		return (ESP_FAIL);
+	}
+	this->logged_in = true;
 	return (ESP_OK);
+}
+
+/**
+ * @author elguesabal
+ * @brief PROCURA UM USUARIO NO VECTOR RECEBIDO E RETORNA SUA LINHA
+ * @param user NOME DO USUARIO QUE FOI CRIADO
+ * @return RETORNA A LINHA DO USUARIO
+ * @return RETORNA UMA STRING VAZIA CASO O USUARIO NAO EXISTA OU OCORRA UM ERRO
+*/
+std::string	Shell::get_user_passwd(const std::string &user) {
+	std::vector<std::string> passwd = Sd::read_file_lines("/etc/passwd");
+	if (passwd.empty() || user.empty()) return ("");
+	for (size_t i = 0; i < passwd.size(); i++) {
+		size_t separator = passwd[i].find(':');
+		if (separator == std::string::npos) continue;
+		if (passwd[i].compare(0, separator, user) == 0) return (passwd[i]);
+	}
+	return ("");
+}
+
+bool	Shell::save_user_shell(const std::string &passwd_user) {
+	std::vector<std::string> fields;
+	size_t start = 0;
+	size_t separator;
+
+	while ((separator = passwd_user.find(':', start)) != std::string::npos) {
+		fields.push_back(passwd_user.substr(start, separator - start));
+		start = separator + 1;
+	}
+	fields.push_back(passwd_user.substr(start));
+	if (fields.size() != 6) {
+		this->printf("Invalid passwd entry.\n");
+		return (false);
+	}
+
+	this->user = fields[0];
+	this->password = fields[1];
+	this->uid = static_cast<uid_t>(std::strtoul(fields[2].c_str(), NULL, 10));
+	this->gid = static_cast<gid_t>(std::strtoul(fields[3].c_str(), NULL, 10));
+	this->gecos = fields[4];
+	this->home = fields[5];
+	this->path = this->home;
+	return (true);
 }

@@ -94,12 +94,19 @@ class Shell {
 		esp_err_t	authentication_shell(void);
 		esp_err_t	login_shell(void);
 		esp_err_t	create_user_shell(void);
+		std::string	get_user_passwd(const std::string &user);
+		bool		save_user_shell(const std::string &passwd_user);
 
 		// /Shell/commands/useradd.cpp
 		int			useradd(void);
-		int			useradd_verify_directory(const std::string &user);
-		int			useradd_create_user(const std::string &user, const std::string &comment);
-		int			useradd_create_directory(const std::string &user);
+		int			useradd_user_exists(const std::string &user, bool create_home);
+		int			useradd_create_user(const std::string &user, const std::string &comment, bool create_home);
+		uid_t		useradd_get_next_uid(void);
+		gid_t		useradd_get_next_gid(void);
+		int			useradd_create_user_passwd(const std::string &user, const std::string &comment, uid_t uid, gid_t gid);
+		int			useradd_create_user_shadow(const std::string &user);
+		int			useradd_create_user_group(const std::string &user, gid_t gid);
+		int			useradd_create_directory(const std::string &user, bool create_home);
 
 		// /Shell/commands/passwd.cpp
 		int			passwd(void);
