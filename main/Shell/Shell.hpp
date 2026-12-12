@@ -49,7 +49,6 @@ class Shell {
 		QueueHandle_t		queue;
 		bool				logged_in;
 		std::string			user;
-		std::string			password;
 		uid_t				uid;
 		gid_t				gid;
 		std::string			gecos;
@@ -77,7 +76,7 @@ class Shell {
 		static void	task_shell(void *arg);
 		esp_err_t	wellcome_shell(void);
 		void		run_shell(void);
-		void		run_command(std::string input);
+		void		run_command(const std::string &input);
 		void		stop_task_shell(void);
 
 		// /Shell/input.cpp
@@ -95,6 +94,7 @@ class Shell {
 		esp_err_t	login_shell(void);
 		esp_err_t	create_user_shell(void);
 		std::string	get_user_passwd(const std::string &user);
+		std::string	get_user_shadow(const std::string &user);
 		bool		save_user_shell(const std::string &passwd_user);
 
 		// /Shell/commands/useradd.cpp
@@ -115,9 +115,6 @@ class Shell {
 		bool		passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user);
 		bool		passwd_change_password(std::vector<std::string> &shadow, const std::string &shadow_user);
 		bool		passwd_update_shadow(std::vector<std::string> &shadow, const std::string &shadow_user, const std::string &password);
-
-		// /Shell/commands/login.cpp
-		void		login(void);
 
 		// /Shell/commands/pwd.cpp
 		void		pwd(void);

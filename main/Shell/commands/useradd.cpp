@@ -253,11 +253,16 @@ int	Shell::useradd_create_user_group(const std::string &user, gid_t gid) {
  * @param create_home INDICA SE O DIRETORIO HOME DO USUARIO DEVE SER CRIADO
  * @return RETORNA 0 SE O DIRETORIO FOR CRIADO CORRETAMENTE
  * @return RETORNA 0 SE A FLAG -m FOR PASSADA
- * @return RETORNA 1 CASO copy_dir FALHAR
+ * @return RETORNA 1 CASO copy_dir FALHE
+ * @return RETORNA 1 CASO write_file_append FALHE
 */
 int	Shell::useradd_create_directory(const std::string &user, bool create_home) {
 	if (!create_home) return (0);
 	if (!Sd::copy_dir("/etc/skel", ("/home/" + user).c_str())) {
+		this->printf("useradd: %s\n", strerror(errno));
+		return (1);
+	}
+	if (!Sd::write_file_append(("/home/" + user + "/welcome.txt").c_str(), (" " + user + "!").c_str())) {
 		this->printf("useradd: %s\n", strerror(errno));
 		return (1);
 	}

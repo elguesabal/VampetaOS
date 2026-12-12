@@ -77,13 +77,21 @@ void	Shell::run_shell(void) {
  * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO (METODO CHAMADO POR task_shell)
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
 */
-void	Shell::run_command(std::string input) {
+void	Shell::run_command(const std::string &input) {
 // INTERPRETAR O input E SEPARAR SEU COMANDO DOS ARGUMENTOS
-	if (!this->parse_input(input)) {
+	if (!this->parse_input(input)) { // EU DEVERIA CRAIR argc argv E argenv?
 		this->printf("ERROR INPUT\n");
 		return;
 	}
-print_command(command);
+print_command(this->command);
+
+// CRIAR argc
+int argc;
+// CRIAR argv
+char **argv;
+// CRIAR argenv // ARGENV ERA UM ENDERECO DE MEMORIA NULL DPS DE ARGV NE?
+char **argenv;
+
 // EXECUTAR OS COMANDOS
 
 if (this->command.command == "test") {
@@ -99,7 +107,6 @@ if (this->command.command == "test") {
 }
 	if (this->command.command == "useradd") this->useradd();
 	else if (this->command.command == "passwd") this->passwd();
-	else if (this->command.command == "login") this->login();
 	else if (this->command.command == "pwd") this->pwd();
 	else if (this->command.command == "ls") this->ls();
 	else if (this->command.command == "cd") this->cd();
@@ -112,6 +119,10 @@ if (this->command.command == "test") {
 	else if (this->command.command == "man") this->man();
 	// else if (this->command.command == "exit") this->exit();
 	else this->printf("%s: command not found\n", this->command.command.c_str());
+
+// DELETAR argc
+// DELETAR argv
+// DELETAR argenv
 }
 
 /**

@@ -11,6 +11,7 @@
   |  login_shell                                                               |
   |  create_user_shell                                                         |
   |  get_user_passwd                                                           |
+  |  get_user_shadow                                                           |
   |  save_user_shell                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
@@ -28,11 +29,11 @@
 esp_err_t	Shell::authentication_shell(void) {
 	this->printf("VampetaOS 1.0 tty%d\n\n", 0);
 	std::vector<std::string> passwd = Sd::read_file_lines("/etc/passwd");
-	while (!this->logged_in) {
+	while (this->logged_in != true) {
 		if (passwd.size() > 1) {
-			if (this->login_shell() != ESP_OK) return (ESP_FAIL);
+			if (this->login_shell() == ESP_OK) this->logged_in = true;
 		} else {
-			if (this->create_user_shell() != ESP_OK) return (ESP_FAIL);
+			if (this->create_user_shell() == ESP_OK) this->logged_in = true;
 		}
 	}
 	this->printf("\n");
@@ -41,27 +42,53 @@ esp_err_t	Shell::authentication_shell(void) {
 
 /**
  * @author elguesabal
- * @brief 
- * @return RETORNA ESP_OK 
+ * @brief RECEBE OS INPUTS E FAZ O LOGIN DO USUARIO
+ * @return RETORNA ESP_OK EM CASO DE LOGIN COM SUCESSO
+ * @return RETORNA ESP_FAIL SE NENHUM USER FOR INFORMADO
+ * @return RETORNA ESP_FAIL SE NENHUMA SENHA FOR INFORMADA
+ * @return RETORNA ESP_FAIL SE NENHUM USUARIO FOR ENCONTRADO EM /etc/passwd
+ * @return RETORNA ESP_FAIL SE A SENHA ESTIVER INCORRETA
+ * @return RETORNA ESP_FAIL SE save_user_shell FALHAR
 */
 esp_err_t	Shell::login_shell(void) {
 	std::string user = this->readline("login: ");
 	if (user.empty()) {
-		this->printf("ERROR readline\n");
+		this->printf("No username entered\n");
 		return (ESP_FAIL);
 	}
 	std::string password = this->readline("password: ");
 	if (password.empty()) {
-		this->printf("ERROR readline\n");
+		this->printf("No password entered\n");
 		return (ESP_FAIL);
 	}
-// FAZER VERIFICACAO DE USUARIO E SENHA
-	this->logged_in = true;
-	this->user = user;
-	this->path = "/home/" + user;
+	std::string passwd_user = this->get_user_passwd(user);
+	if (passwd_user.empty()) {
+		this->printf("Login incorrect\n");
+		return (ESP_FAIL);
+	}
+	std::string shadow_user = this->get_user_shadow(user);
+	std::string stored_password;
+	size_t start = shadow_user.find(':');
+	if (start != std::string::npos) {
+		size_t end = shadow_user.find(':', start + 1);
+		if (end != std::string::npos) stored_password = shadow_user.substr(start + 1, end - start - 1);
+	}
+	if (stored_password != password) {
+		this->printf("Login incorrect\n");
+		return (ESP_FAIL);
+	}
+	if (!this->save_user_shell(passwd_user)) return (ESP_FAIL);
 	return (ESP_OK);
 }
 
+/**
+ * @author elguesabal
+ * @brief RECEBE OS INPUTS E CRIA O PRIMEIRO USUARIO
+ * @return RETORNA ESP_OK EM CASO DE CRIAR O USUARIO COM SUCESSO
+ * @return RETORNA ESP_FAIL SE useradd FALHAR
+ * @return RETORNA ESP_FAIL SE O NOVO USUARIO CRIADO NAO FOR ENCONTRADO EM /etc/shadow
+ * @return RETORNA ESP_FAIL SE passwd_update_shadow FALHAR
+*/
 esp_err_t	Shell::create_user_shell(void) {
 	this->printf("Enter the username and password you will use to log in to the system.\n");
 	std::string name;
@@ -90,30 +117,7 @@ esp_err_t	Shell::create_user_shell(void) {
 	this->command.args.push_back(name);
 	this->command.args.push_back(user);
 	if (this->useradd() != 0) return (ESP_FAIL);
-	std::string passwd_user = this->get_user_passwd(user);
-	// this->user = user;	// DEVO LER O ARQUIVO /etc/passwd E TIRAR ESSAS INFORMACOES DE LA
-// this->user = ???;
-// this->password = ???;
-// this->uid = ???;
-// this->gid = ???;
-// this->gecos = ???;
-// this->home = ???;
-// username:password:UID:GID:GECOS:HOME
-	// this->path = "/home/" + user;
-
-	// this.command.command = "passwd";
-	// this->command.args.clear();
-	// if (this->passwd() != 0) return (ESP_FAIL); // DEVO FAZER ISSO?		// FALTA SALVAR A SENHA
-	if (!this->save_user_shell(passwd_user)) return (ESP_FAIL); // PAREI AKI TESTANDO ESSE METODO
-::printf("user: %s\n", this->user.c_str());
-::printf("password: %s\n", this->password.c_str());
-::printf("uid: %u\n", static_cast<unsigned int>(this->uid));
-::printf("gid: %u\n", static_cast<unsigned int>(this->gid));
-::printf("gecos: %s\n", this->gecos.c_str());
-::printf("home: %s\n", this->home.c_str());
-::printf("path: %s\n", this->path.c_str());
-
-
+	if (!this->save_user_shell(this->get_user_passwd(user))) return (ESP_FAIL);
 	std::vector<std::string> shadow = Sd::read_file_lines("/etc/shadow");
 	std::string shadow_user = this->passwd_get_user_line(shadow);
 	if (shadow_user.empty()) {
@@ -124,13 +128,12 @@ esp_err_t	Shell::create_user_shell(void) {
 		this->printf("passwd: Authentication token manipulation error\n");
 		return (ESP_FAIL);
 	}
-	this->logged_in = true;
 	return (ESP_OK);
 }
 
 /**
  * @author elguesabal
- * @brief PROCURA UM USUARIO NO VECTOR RECEBIDO E RETORNA SUA LINHA
+ * @brief PROCURA UM USUARIO NO ARQUIVO /etc/passwd E RETORNA
  * @param user NOME DO USUARIO QUE FOI CRIADO
  * @return RETORNA A LINHA DO USUARIO
  * @return RETORNA UMA STRING VAZIA CASO O USUARIO NAO EXISTA OU OCORRA UM ERRO
@@ -146,11 +149,35 @@ std::string	Shell::get_user_passwd(const std::string &user) {
 	return ("");
 }
 
+/**
+ * @author elguesabal
+ * @brief PROCURA UM USUARIO NO ARQUIVO /etc/shadow E RETORNA
+ * @param user NOME DO USUARIO QUE FOI CRIADO
+ * @return RETORNA A LINHA DO USUARIO
+ * @return RETORNA UMA STRING VAZIA CASO O USUARIO NAO EXISTA OU OCORRA UM ERRO
+*/
+std::string	Shell::get_user_shadow(const std::string &user) {
+	std::vector<std::string> shadow = Sd::read_file_lines("/etc/shadow");
+	if (shadow.empty() || user.empty()) return ("");
+	for (size_t i = 0; i < shadow.size(); i++) {
+		size_t separator = shadow[i].find(':');
+		if (separator == std::string::npos) continue;
+		if (shadow[i].compare(0, separator, user) == 0) return (shadow[i]);
+	}
+	return ("");
+}
+
+/**
+ * @author elguesabal
+ * @brief SALVA OS DADOS DO USUARIO NO ATUAL SHELL
+ * @param passwd_user LINHA COM OS DADOS DO USUARIO NO ARQUIVO /etc/passwd
+ * @return RETORNA ESP_OK EM CASO DE SUCESSO AO SALVAR OS DADOS DO USUARIO NO SHELL
+ * @return RETORNA ESP_FAIL SE AS INFORMACOES DO USUARIO FOREM INVALIDAS
+*/
 bool	Shell::save_user_shell(const std::string &passwd_user) {
 	std::vector<std::string> fields;
 	size_t start = 0;
 	size_t separator;
-
 	while ((separator = passwd_user.find(':', start)) != std::string::npos) {
 		fields.push_back(passwd_user.substr(start, separator - start));
 		start = separator + 1;
@@ -160,9 +187,7 @@ bool	Shell::save_user_shell(const std::string &passwd_user) {
 		this->printf("Invalid passwd entry.\n");
 		return (false);
 	}
-
 	this->user = fields[0];
-	this->password = fields[1];
 	this->uid = static_cast<uid_t>(std::strtoul(fields[2].c_str(), NULL, 10));
 	this->gid = static_cast<gid_t>(std::strtoul(fields[3].c_str(), NULL, 10));
 	this->gecos = fields[4];
