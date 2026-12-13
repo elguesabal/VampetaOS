@@ -81,7 +81,6 @@ class Shell {
 
 		// /Shell/input.cpp
 		std::string	readline(const char *text);
-		bool		parse_input(std::string &input);
 
 		// /Shell/output.cpp
 		// void		emit_output(const char *type, const char *output);
@@ -96,6 +95,16 @@ class Shell {
 		std::string	get_user_passwd(const std::string &user);
 		std::string	get_user_shadow(const std::string &user);
 		bool		save_user_shell(const std::string &passwd_user);
+
+		// /Shell/argument_manager/argument_manager.cpp
+		esp_err_t	argument_manager(const std::string &input, int *argc, char ***argv);
+		bool		parse_input(const std::string &input);
+
+		// /Shell/argument_manager/shell_history.cpp
+		bool		new_history(const std::string &input);
+
+		// /Shell/argument_manager/quotes.cpp
+
 
 		// /Shell/commands/useradd.cpp
 		int			useradd(void);

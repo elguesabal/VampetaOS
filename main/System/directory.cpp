@@ -25,6 +25,7 @@
  * @return RETORNA false SE check_file FALHE
  * @return RETORNA false SE check_directory FALHE
  * @return RETORNA false SE check_file FALHE
+ * @return RETORNA false SE check_file FALHE
  * @return RETORNA false SE check_directory FALHE
 */
 bool	System::check_dir(void) {
@@ -34,6 +35,7 @@ bool	System::check_dir(void) {
 	if (!Sd::check_file("/etc/shadow", "root:*:19628:0:99999:7:::")) return (false);
 	if (!Sd::check_file("/etc/group", "root:x:0:")) return (false);
 	if (!Sd::check_directory("/etc/skel")) return (false);
+	if (!Sd::check_file("/etc/skel/.shell_history")) return (false);
 	if (!Sd::check_file("/etc/skel/welcome.txt", "Welcome")) return (false);
 	if (!Sd::check_directory("/home")) return (false);
 	return (true);

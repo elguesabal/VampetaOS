@@ -63,36 +63,29 @@ void	Shell::run_shell(void) {
 	}
 }
 
-			void	print_command(const Command &command) {
-				::printf("command ---> %s\t", command.command.c_str());
-				::printf("args ---> { ");
-				for (size_t i = 0; i < command.args.size(); i++) {
-					::printf("%s", command.args[i].c_str());
-					if (i + 1 < command.args.size()) ::printf(", ");
-				}
-				::printf(" }\n");
-			}
+																																												void	print_command(const Command &command) {
+																																													::printf("command ---> %s\t", command.command.c_str());
+																																													::printf("args ---> { ");
+																																													for (size_t i = 0; i < command.args.size(); i++) {
+																																														::printf("%s", command.args[i].c_str());
+																																														if (i + 1 < command.args.size()) ::printf(", ");
+																																													}
+																																													::printf(" }\n");
+																																												}
 /**
  * @author elguesabal
  * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO (METODO CHAMADO POR task_shell)
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
 */
 void	Shell::run_command(const std::string &input) {
-// INTERPRETAR O input E SEPARAR SEU COMANDO DOS ARGUMENTOS
-	if (!this->parse_input(input)) { // EU DEVERIA CRAIR argc argv E argenv?
-		this->printf("ERROR INPUT\n");
+	if (!this->new_history(input)) { // DEVO SALVAR AKI OU EM run_shell???
+		this->printf("Error saving command to history\n");
 		return;
 	}
+	int argc;
+	char **argv;
+	if (this->argument_manager(input, &argc, &argv) != ESP_OK) return; // DEVERIA ENCERRAR O SHELL?
 print_command(this->command);
-
-// CRIAR argc
-int argc;
-// CRIAR argv
-char **argv;
-// CRIAR argenv // ARGENV ERA UM ENDERECO DE MEMORIA NULL DPS DE ARGV NE?
-char **argenv;
-
-// EXECUTAR OS COMANDOS
 
 if (this->command.command == "test") {
 	int fd = Sd::open_file_append("/test.text");
