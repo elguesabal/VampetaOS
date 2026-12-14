@@ -42,132 +42,136 @@ struct Command {
 */
 class Shell {
 	private:
-		uint16_t			port;
-		int					fd;
-		int					fd_output;
-		TaskHandle_t		task;
-		QueueHandle_t		queue;
-		bool				logged_in;
-		std::string			user;
-		uid_t				uid;
-		gid_t				gid;
-		std::string			gecos;
-		std::string			home;
-		std::string			path;
-// std::vector<std::string>	environment;
-		Command				command;
-		// bool				sudo;
+		uint16_t					port;
+		int							fd;
+		int							fd_output;
+		TaskHandle_t				task;
+		QueueHandle_t				queue;
+		bool						logged_in;
+		std::string					user;
+		uid_t						uid;
+		gid_t						gid;
+		std::string					gecos;
+		std::string					home;
+		std::string					path;
+		std::vector<std::string>	environment;
+		Command						command;
+		// bool						sudo;
 
 	public:
 		// /Shell/shell.cpp
-		static bool	init_shell(void);
+		static bool					init_shell(void);
 		Shell(const WebSocket_connect &connect);
 		~Shell(void);
-		bool		is_initialized(void) const;
+		bool						is_initialized(void) const;
 
 		// /Shell/input.cpp
-		void		input_shell(const char *input);
+		void						input_shell(const char *input);
 
 	private:
 		// /Shell/directory.cpp
-		static bool	check_dir(void);
+		static bool					check_dir(void);
 
 		// /Shell/task.cpp
-		static void	task_shell(void *arg);
-		esp_err_t	wellcome_shell(void);
-		void		run_shell(void);
-		void		run_command(const std::string &input);
-		void		stop_task_shell(void);
+		static void					task_shell(void *arg);
+		esp_err_t					wellcome_shell(void);
+		void						run_shell(void);
+		void						run_command(const std::string &input);
+		void						stop_task_shell(void);
 
 		// /Shell/input.cpp
-		std::string	readline(const char *text);
+		std::string					readline(const char *text);
 
 		// /Shell/output.cpp
 		// void		emit_output(const char *type, const char *output);
 		// std::string	json_escape(const char *input);
-		ssize_t		write(int fd, const void *buffer, size_t size);
-		int			printf(const char *format, ...);
+		ssize_t						write(int fd, const void *buffer, size_t size);
+		int							printf(const char *format, ...);
 
 		// /Shell/authentication.cpp
-		esp_err_t	authentication_shell(void);
-		esp_err_t	login_shell(void);
-		esp_err_t	create_user_shell(void);
-		std::string	get_user_passwd(const std::string &user);
-		std::string	get_user_shadow(const std::string &user);
-		bool		save_user_shell(const std::string &passwd_user);
+		esp_err_t					authentication_shell(void);
+		esp_err_t					login_shell(void);
+		esp_err_t					create_user_shell(void);
+		std::string					get_user_passwd(const std::string &user);
+		std::string					get_user_shadow(const std::string &user);
+		bool						save_user_shell(const std::string &passwd_user);
 
 		// /Shell/argument_manager/argument_manager.cpp
-		esp_err_t	argument_manager(const std::string &input, int *argc, char ***argv);
-		bool		parse_input(const std::string &input);
+		esp_err_t					argument_manager(const std::string &input, int *argc, char ***argv);
+		std::vector<std::string>	input_vector(const std::string &input);
+		esp_err_t					fill_in_argc(const std::vector<std::string> &input, int *argc);
+		esp_err_t					fill_in_argv(const std::vector<std::string> &input, char ***argv);
+		esp_err_t					fill_in_argenv(char ***argenv);
+		bool						parse_input(const std::string &input);
 
 		// /Shell/argument_manager/shell_history.cpp
-		bool		new_history(const std::string &input);
+		bool						new_history(const std::string &input);
 
 		// /Shell/argument_manager/quotes.cpp
 
 
 		// /Shell/commands/useradd.cpp
-		int			useradd(void);
-		int			useradd_user_exists(const std::string &user, bool create_home);
-		int			useradd_create_user(const std::string &user, const std::string &comment, bool create_home);
-		uid_t		useradd_get_next_uid(void);
-		gid_t		useradd_get_next_gid(void);
-		int			useradd_create_user_passwd(const std::string &user, const std::string &comment, uid_t uid, gid_t gid);
-		int			useradd_create_user_shadow(const std::string &user);
-		int			useradd_create_user_group(const std::string &user, gid_t gid);
-		int			useradd_create_directory(const std::string &user, bool create_home);
+		int							useradd(void);
+		int							useradd_user_exists(const std::string &user, bool create_home);
+		int							useradd_create_user(const std::string &user, const std::string &comment, bool create_home);
+		uid_t						useradd_get_next_uid(void);
+		gid_t						useradd_get_next_gid(void);
+		int							useradd_create_user_passwd(const std::string &user, const std::string &comment, uid_t uid, gid_t gid);
+		int							useradd_create_user_shadow(const std::string &user);
+		int							useradd_create_user_group(const std::string &user, gid_t gid);
+		int							useradd_create_directory(const std::string &user, bool create_home);
 
 		// /Shell/commands/passwd.cpp
-		int			passwd(void);
-		std::string	passwd_get_user_line(std::vector<std::string> &shadow);
-		bool		passwd_user_has_password(const std::string &shadow_user);
-		bool		passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user);
-		bool		passwd_change_password(std::vector<std::string> &shadow, const std::string &shadow_user);
-		bool		passwd_update_shadow(std::vector<std::string> &shadow, const std::string &shadow_user, const std::string &password);
+		int							passwd(void);
+		std::string					passwd_get_user_line(std::vector<std::string> &shadow);
+		bool						passwd_user_has_password(const std::string &shadow_user);
+		bool						passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user);
+		bool						passwd_change_password(std::vector<std::string> &shadow, const std::string &shadow_user);
+		bool						passwd_update_shadow(std::vector<std::string> &shadow, const std::string &shadow_user, const std::string &password);
 
 		// /Shell/commands/pwd.cpp
-		void		pwd(void);
+		void						pwd(void);
 
 		// /Shell/commands/ls.cpp
-		int			ls(void);
-		int			ls_list_directory(void);
-		int			ls_list_arguments(void);
+		int							ls(void);
+		int							ls_list_directory(void);
+		int							ls_list_arguments(void);
 
 		// /Shell/commands/cd.cpp
-		int			cd(void);
-		int			cd_change_directory(const std::string &path);
+		int							cd(void);
+		int							cd_change_directory(const std::string &path);
 
 		// /Shell/commands/mkdir.cpp
-		int			mkdir(void);
-		bool		mkdir_parse_args(bool &parents, std::vector<std::string> &operands);
-		bool		mkdir_resolve_path(const std::string &operand, std::string &target);
-		bool		mkdir_create_target(const std::string &target);
-		bool		mkdir_create_parents(const std::string &target);
+		int							mkdir(void);
+		bool						mkdir_parse_args(bool &parents, std::vector<std::string> &operands);
+		bool						mkdir_resolve_path(const std::string &operand, std::string &target);
+		bool						mkdir_create_target(const std::string &target);
+		bool						mkdir_create_parents(const std::string &target);
 
 		// /Shell/commands/rm.cpp
-		int			rm(void);
-		bool		rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
-		bool		rm_resolve_path(const std::string &operand, std::string &target);
-		bool		rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose);
+		int							rm(void);
+		bool						rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
+		bool						rm_resolve_path(const std::string &operand, std::string &target);
+		bool						rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose);
 
 		// /Shell/commands/rmdir.cpp
-		int			rmdir(void);
-		bool		rmdir_parse_args(bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands);
-		bool		rmdir_resolve_path(const std::string &operand, std::string &target);
-		bool		rmdir_remove_target(const std::string &target, const std::string &operand, bool verbose, bool ignore_non_empty);
+		int							rmdir(void);
+		bool						rmdir_parse_args(bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands);
+		bool						rmdir_resolve_path(const std::string &operand, std::string &target);
+		bool						rmdir_remove_target(const std::string &target, const std::string &operand, bool verbose, bool ignore_non_empty);
 
 		// /Shell/commands/echo.cpp
-		int			echo(void);
+		int							echo(void);
 
 		// /Shell/commands/cat.cpp
-		int			cat(void);
+		int							cat(void);
 
 		// /Shell/commands/clear.cpp
-		void		clear(void);
+		void						clear(void);
 
 		// /Shell/commands/man.cpp
-		int			man(void);
-		void		man_useradd(void);
+		int							man(void);
+		void						man_useradd(void);
 };
 
 #endif

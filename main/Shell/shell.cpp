@@ -35,6 +35,9 @@ bool	Shell::init_shell(void) {
  * @param connect STRUCT CONTENDO port E fd DA CONEXAO
 */
 Shell::Shell(const WebSocket_connect &connect) : port(connect.port), fd(connect.fd), fd_output(connect.fd), task(nullptr), queue(nullptr), logged_in(false), user(""), uid(static_cast<uid_t>(-1)), gid(static_cast<gid_t>(-1)), gecos(""), home(""), path(""), command() {
+this->environment.push_back("ENV1=env1");
+this->environment.push_back("ENV2=env2");
+this->environment.push_back("ENV3=env3");
 	this->queue = xQueueCreate(10, SHELL_INPUT_MAX);
 	if (this->queue == nullptr) return;
 	if (xTaskCreate(this->task_shell, "Shell", 4096, this, 1, &this->task) != pdPASS) {

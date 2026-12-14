@@ -54,11 +54,15 @@ esp_err_t	Shell::wellcome_shell(void) {
 
 /**
  * @author elguesabal
- * @brief EXCUTA O LOOP PRINCIPAL DO SHELL
+ * @brief SALVA COMANDO E EXCUTA O LOOP PRINCIPAL DO SHELL
 */
 void	Shell::run_shell(void) {
 	while (true) {
 		std::string input = this->readline((this->user + "@VampetaOS:" + ((this->path == "/home/" + this->user) ? "~" : this->path) + "$ ").c_str());
+		if (!this->new_history(input)) {
+			this->printf("Error saving command to history\n");
+			return;
+		}
 		if (!input.empty()) this->run_command(input);
 	}
 }
@@ -78,14 +82,23 @@ void	Shell::run_shell(void) {
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
 */
 void	Shell::run_command(const std::string &input) {
-	if (!this->new_history(input)) { // DEVO SALVAR AKI OU EM run_shell???
-		this->printf("Error saving command to history\n");
-		return;
-	}
 	int argc;
 	char **argv;
 	if (this->argument_manager(input, &argc, &argv) != ESP_OK) return; // DEVERIA ENCERRAR O SHELL?
-print_command(this->command);
+// print_command(this->command);
+// for (int i = 0; i < argc; i++) {
+// 	::printf("%s\n", argv[i]);
+// }
+int i = 0;
+while (argv[i]) {
+	::printf("%s\n", argv[i]);
+	i++;
+}
+i++;
+while (argv[i]) {
+	::printf("%s\n", argv[i]);
+	i++;
+}
 
 if (this->command.command == "test") {
 	int fd = Sd::open_file_append("/test.text");
