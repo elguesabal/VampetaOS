@@ -43,12 +43,12 @@ if (!this->parse_input(input)) { // SALVA O input DENTRO DE this->command
 	if (this->fill_in_argc(new_input, argc) != ESP_OK) return (ESP_FAIL);
 	*argv = new (std::nothrow) char*[*argc + 1 + this->environment.size() + 1]();
 	if (*argv == NULL) return (ESP_ERR_NO_MEM);
-	if (this->fill_in_argv(new_input, argv) != ESP_OK){
+	if (this->fill_in_argv(new_input, *argv) != ESP_OK){
 		delete[] *argv;
 		*argv = NULL;
 		return (ESP_ERR_NO_MEM);
 	}
-	if (this->fill_in_argenv(&(*argv) + *argc + 1) != ESP_OK) {
+	if (this->fill_in_argenv((*argv + *argc + 1)) != ESP_OK) {
 		for (int i = 0; i < *argc; i++) {
 			delete[] (*argv)[i];
 			(*argv)[i] = NULL;
@@ -101,19 +101,19 @@ esp_err_t	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) 
  * @return RETORNA ESP_OK CASO argv SEJA SALVO COM SUCESSO
  * @return RETORNA ESP_ERR_NO_MEM CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
 */
-esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char ***argv) {
+esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
 	for (int i = 0; i < input.size(); i++) {
-		(*argv)[i] = new (std::nothrow) char[input[i].size() + 1];
-		if ((*argv)[i] == NULL) {
+		argv[i] = new (std::nothrow) char[input[i].size() + 1];
+		if (argv[i] == NULL) {
 			for (int j = 0; j < i; j++) {
-				delete[] (*argv)[j];
-                (*argv)[j] = NULL;
+				delete[] argv[j];
+                argv[j] = NULL;
 			}
 			return (ESP_ERR_NO_MEM);
 		}
-		memcpy((*argv)[i], input[i].c_str(), input[i].size() + 1);
+		memcpy(argv[i], input[i].c_str(), input[i].size() + 1);
 	}
-	(*argv)[input.size()] = NULL;
+	argv[input.size()] = NULL;
 	return (ESP_OK);
 }
 
@@ -124,19 +124,19 @@ esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char ***arg
  * @return RETORNA ESP_OK CASO argenv SEJA SALVO COM SUCESSO
  * @return RETORNA ESP_ERR_NO_MEM CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
 */
-esp_err_t	Shell::fill_in_argenv(char ***argenv) {			// TA DANDO VAZAMENTO DE MEMORIA E REINICIANDO O ESP32
+esp_err_t	Shell::fill_in_argenv(char **argenv) {
 	for (size_t i = 0; i < this->environment.size(); i++) {
-		(*argenv)[i] = new (std::nothrow) char[this->environment[i].size() + 1];
-		if ((*argenv)[i] == NULL) {
+		argenv[i] = new (std::nothrow) char[this->environment[i].size() + 1];
+		if (argenv[i] == NULL) {
 			for (size_t j = 0; j < i; j++) {
-				delete[] (*argenv)[j];
-				(*argenv)[j] = NULL;
+				delete[] argenv[j];
+				argenv[j] = NULL;
 			}
 			return (ESP_ERR_NO_MEM);
 		}
-		memcpy((*argenv)[i], this->environment[i].c_str(), this->environment[i].size() + 1);
+		memcpy(argenv[i], this->environment[i].c_str(), this->environment[i].size() + 1);
 	}
-	(*argenv)[this->environment.size()] = NULL;
+	argenv[this->environment.size()] = NULL;
 	return (ESP_OK);
 }
 

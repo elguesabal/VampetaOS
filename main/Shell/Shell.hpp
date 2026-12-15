@@ -100,8 +100,8 @@ class Shell {
 		esp_err_t					argument_manager(const std::string &input, int *argc, char ***argv);
 		std::vector<std::string>	input_vector(const std::string &input);
 		esp_err_t					fill_in_argc(const std::vector<std::string> &input, int *argc);
-		esp_err_t					fill_in_argv(const std::vector<std::string> &input, char ***argv);
-		esp_err_t					fill_in_argenv(char ***argenv);
+		esp_err_t					fill_in_argv(const std::vector<std::string> &input, char **argv);
+		esp_err_t					fill_in_argenv(char **argenv);
 		bool						parse_input(const std::string &input);
 
 		// /Shell/argument_manager/shell_history.cpp
@@ -164,7 +164,7 @@ class Shell {
 		int							echo(void);
 
 		// /Shell/commands/cat.cpp
-		int							cat(void);
+		int							cat(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/clear.cpp
 		void						clear(void);

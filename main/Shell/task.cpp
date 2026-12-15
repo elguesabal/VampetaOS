@@ -120,7 +120,7 @@ if (this->command.command == "test") {
 	else if (this->command.command == "rm") this->rm();
 	else if (this->command.command == "rmdir") this->rmdir();
 	else if (this->command.command == "echo") this->echo();
-	else if (this->command.command == "cat") this->cat();
+	else if (this->command.command == "cat") this->cat(argc, argv, argv + argc + 1);
 	else if (this->command.command == "clear") this->clear();
 	else if (this->command.command == "man") this->man();
 	// else if (this->command.command == "exit") this->exit();
