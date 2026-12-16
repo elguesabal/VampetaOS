@@ -17,7 +17,7 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO echo
- * @return RETORNA 0
+ * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
 */
 int	Shell::echo(void) {
 	bool newline = true;

@@ -20,6 +20,9 @@ function Enter(event) {
 		terminal.replaceChildren(input);
 		input.focus();
 	}
+	if (command === "exit") {
+		// OQUE FAZER???
+	}
 	ws.send(command + "\n");
 }
 

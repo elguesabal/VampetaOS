@@ -12,6 +12,7 @@
   |  run_shell                                                                 |
   |  run_command                                                               |
   |  stop_task_shell                                                           |
+  |  free_arguments                                                            |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -89,16 +90,16 @@ void	Shell::run_command(const std::string &input) {
 // for (int i = 0; i < argc; i++) {
 // 	::printf("%s\n", argv[i]);
 // }
-int i = 0;
-while (argv[i]) {
-	::printf("%s\n", argv[i]);
-	i++;
-}
-i++;
-while (argv[i]) {
-	::printf("%s\n", argv[i]);
-	i++;
-}
+// int i = 0;
+// while (argv[i]) {
+// 	::printf("%s\n", argv[i]);
+// 	i++;
+// }
+// i++;
+// while (argv[i]) {
+// 	::printf("%s\n", argv[i]);
+// 	i++;
+// }
 
 if (this->command.command == "test") {
 	int fd = Sd::open_file_append("/test.text");
@@ -123,12 +124,9 @@ if (this->command.command == "test") {
 	else if (this->command.command == "cat") this->cat(argc, argv, argv + argc + 1);
 	else if (this->command.command == "clear") this->clear();
 	else if (this->command.command == "man") this->man();
-	// else if (this->command.command == "exit") this->exit();
+	else if (this->command.command == "exit") this->exit(argc, argv, argv + argc + 1);
 	else this->printf("%s: command not found\n", this->command.command.c_str());
-
-// DELETAR argc
-// DELETAR argv
-// DELETAR argenv
+	this->free_arguments(argv);
 }
 
 /**
@@ -140,4 +138,24 @@ void	Shell::stop_task_shell(void) {
 		this->task = nullptr;
 		vTaskDelete(NULL);
 	}
+}
+
+/**
+ * @author elguesabal
+ * @brief METODO QUE LIBERA A MEMORIA DO COMANDO ARGUMENTOS E VARIAVEIS DE AMBIENTE ALOCADOS
+ * @param argv ENDERECO DE MEMORIA QUE ARMAZENA O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
+*/
+void	Shell::free_arguments(char **argv) {
+	if (argv == NULL) return;
+	int i = 0;
+	while (argv[i]) {
+		delete[] argv[i];
+		i++;
+	}
+	i++;
+	while (argv[i]) {
+		delete[] argv[i];
+		i++;
+	}
+	delete[] argv;
 }

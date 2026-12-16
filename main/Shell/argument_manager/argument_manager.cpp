@@ -9,10 +9,10 @@
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  argument_manager                                                          |
   |  input_vector                                                              |
+  |  parse_input                                                               |
   |  fill_in_argc                                                              |
   |  fill_in_argv                                                              |
-  |  fill_in_argenvv                                                           |
-  |  parse_input                                                               |
+  |  fill_in_argenv                                                            |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -26,20 +26,18 @@
  * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
  * @return RETORNA ESP_OK SE AS VARIAVEIS FOREM PREENCHIDAS CORRETAMENTE
- * @return RETORNA 
+ * @return RETORNA ESP_FAIL SE parse_input FALHAR
+ * @return RETORNA ESP_FAIL SE fill_in_argc FALHAR
+ * @return RETORNA ESP_FAIL *argv FOR NULL DEPOIS DA ALOCACAO DE MEMORIA
+ * @return RETORNA ESP_FAIL SE fill_in_argv FALHAR
+ * @return RETORNA ESP_FAIL SE fill_in_argenv FALHAR
 */
-esp_err_t	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
-if (!this->parse_input(input)) { // SALVA O input DENTRO DE this->command
-	this->printf("ERROR INPUT\n");
-	return (ESP_FAIL);
-}
-
-
-
+esp_err_t	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {	
 	if (argc == NULL || argv == NULL) return (ESP_ERR_INVALID_ARG);
 	*argc = 0;
 	*argv = NULL;
 	std::vector<std::string> new_input = this->input_vector(input);
+	if (this->parse_input(new_input) != ESP_OK) return (ESP_FAIL); // SALVA O input DENTRO DE this->command
 	if (this->fill_in_argc(new_input, argc) != ESP_OK) return (ESP_FAIL);
 	*argv = new (std::nothrow) char*[*argc + 1 + this->environment.size() + 1]();
 	if (*argv == NULL) return (ESP_ERR_NO_MEM);
@@ -79,6 +77,22 @@ std::vector<std::string>	Shell::input_vector(const std::string &input) {
 	}
 	if (start < copy.size()) result.push_back(copy.substr(start));
 	return (result);
+}
+
+/**
+ * @author elguesabal
+ * @brief INTERPRETA A ENTRADA RECEBIDA E SEPARA O COMANDO DOS SEUS ARGUMENTOS
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA ESP_OK CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
+ * @return RETORNA ESP_FAIL CASO A ENTRADA SEJA VAZIA
+ * @return RETORNA ESP_FAIL CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
+*/
+esp_err_t	Shell::parse_input(const std::vector<std::string> &input) {
+	this->command.clear();
+	if (input.empty()) return (ESP_FAIL);
+	this->command.command = input[0];
+	this->command.args.assign(input.begin() + 1, input.end());
+	return (ESP_OK);
 }
 
 /**
@@ -138,46 +152,4 @@ esp_err_t	Shell::fill_in_argenv(char **argenv) {
 	}
 	argenv[this->environment.size()] = NULL;
 	return (ESP_OK);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * @author elguesabal
- * @brief INTERPRETA A ENTRADA RECEBIDA E SEPARA O COMANDO DOS SEUS ARGUMENTOS
- * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
- * @return RETORNA true CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
- * @return RETORNA false CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
-*/
-bool	Shell::parse_input(const std::string &input) {
-	std::string copy(input);
-	this->command.clear();
-	if (copy.empty()) return (false);
-	size_t pos;
-	while ((pos = copy.find(' ')) != std::string::npos) {
-		std::string arg = copy.substr(0, pos);
-		if (!arg.empty()) this->command.args.push_back(arg);
-		copy.erase(0, pos + 1);
-	}
-	if (!copy.empty()) this->command.args.push_back(copy);
-	if (this->command.args.empty()) return (false);
-	this->command.command = this->command.args[0];
-	this->command.args.erase(this->command.args.begin());
-	return (true);
 }

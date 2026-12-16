@@ -8,6 +8,8 @@
   |                                                                            |
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  cat                                                                       |
+  |  cat_files                                                                 |
+  |  cat_stdin                                                                 |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -23,28 +25,45 @@
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
 */
 int	Shell::cat(int argc, char **argv, char **argenv) {
-	// std::string content;
-	// if (Sd::read_file((this->path + "/" + this->command.args[0]).c_str(), content)) this->printf("%s\n", content.c_str());
-	// return (0);
+	(void)argenv;
+	if (argc > 1) {
+		return (this->cat_files(argc, argv));
+	} else {
+		return (this->cat_stdin());
+	}
+	return (0);
+}
 
+/**
+ * @author elguesabal
+ * @brief METODO RESPONSAVEL POR PRINTAR OS ARQUIVOS PASSADOS NO argv
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @return RETORNA 0 SE NAO OUVER ERROS
+*/
+int	Shell::cat_files(int argc, char **argv) {
+	for (int i = 1; argv[i]; i++) {
+		std::string path_file = this->path + "/" + argv[i];
+		if (!Sd::exist_file(path_file.c_str())) {
+			if (Sd::exist_dir(path_file.c_str())) {
+				this->printf("cat: %s: Is a directory\n", argv[i]);
+			} else {
+				this->printf("cat: %s: No such file or directory\n", argv[i]);
+			}
+			continue;
+		}
+		std::string content = Sd::read_file(path_file.c_str());
+		this->printf("%s\n", content.c_str());
+	}
+	return (0);
+}
 
-
-	// ::printf("argc: %d\n\n", argc);
-	// ::printf("argv:\n");
-	// for (int i = 0; argv[i]; i++) {
-	// 	::printf("%s\n", argv[i]);
-	// }
-	// ::printf("\nargenv:\n");
-	// // for (int i = 0; argenv[i]; i++) {
-	// // 	::printf("%s\n", argenv[i]);
-	// // }
-	// for (int i = argc + 1; argv[i]; i++) {
-	// 	::printf("%s\n", argv[i]);
-	// }
-
-
-
-	std::string content;
-	if (Sd::read_file((this->path + "/" + this->command.args[0]).c_str(), content)) this->printf("%s\n", content.c_str());
+/**
+ * @author elguesabal
+ * @brief METODO RESPONSAVEL POR PRINTAR A ENTRADA STDIN
+ * @return RETORNA 0 SE NAO OUVER ERROS
+*/
+int	Shell::cat_stdin(void) {
+	// LER ENTRADA
 	return (0);
 }

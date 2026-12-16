@@ -49,6 +49,7 @@ idf_component_register(
         "Shell/commands/cat.cpp"
         "Shell/commands/clear.cpp"
         "Shell/commands/man.cpp"
+        "Shell/commands/exit.cpp"
 
     INCLUDE_DIRS
         "."

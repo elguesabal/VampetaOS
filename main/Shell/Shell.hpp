@@ -78,6 +78,7 @@ class Shell {
 		void						run_shell(void);
 		void						run_command(const std::string &input);
 		void						stop_task_shell(void);
+		void						free_arguments(char **argv);
 
 		// /Shell/input.cpp
 		std::string					readline(const char *text);
@@ -99,10 +100,10 @@ class Shell {
 		// /Shell/argument_manager/argument_manager.cpp
 		esp_err_t					argument_manager(const std::string &input, int *argc, char ***argv);
 		std::vector<std::string>	input_vector(const std::string &input);
+		esp_err_t					parse_input(const std::vector<std::string> &input);
 		esp_err_t					fill_in_argc(const std::vector<std::string> &input, int *argc);
 		esp_err_t					fill_in_argv(const std::vector<std::string> &input, char **argv);
 		esp_err_t					fill_in_argenv(char **argenv);
-		bool						parse_input(const std::string &input);
 
 		// /Shell/argument_manager/shell_history.cpp
 		bool						new_history(const std::string &input);
@@ -165,13 +166,18 @@ class Shell {
 
 		// /Shell/commands/cat.cpp
 		int							cat(int argc, char **argv, char **argenv);
+		int							cat_files(int argc, char **argv);
+		int							cat_stdin(void);
 
 		// /Shell/commands/clear.cpp
-		void						clear(void);
+		int							clear(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/man.cpp
 		int							man(void);
 		void						man_useradd(void);
+
+		// /Shell/commands/exit.cpp
+		int							exit(int argc, char **argv, char **argenv);
 };
 
 #endif
