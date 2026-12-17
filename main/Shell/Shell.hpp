@@ -106,13 +106,13 @@ class Shell {
 		esp_err_t					fill_in_argenv(char **argenv);
 
 		// /Shell/argument_manager/shell_history.cpp
-		bool						new_history(const std::string &input);
+		esp_err_t					new_history(const std::string &input);
 
 		// /Shell/argument_manager/quotes.cpp
 
 
 		// /Shell/commands/useradd.cpp
-		int							useradd(void);
+		int							useradd(int argc, char **argv, char **argenv);
 		int							useradd_user_exists(const std::string &user, bool create_home);
 		int							useradd_create_user(const std::string &user, const std::string &comment, bool create_home);
 		uid_t						useradd_get_next_uid(void);
@@ -162,7 +162,7 @@ class Shell {
 		bool						rmdir_remove_target(const std::string &target, const std::string &operand, bool verbose, bool ignore_non_empty);
 
 		// /Shell/commands/echo.cpp
-		int							echo(void);
+		int							echo(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/cat.cpp
 		int							cat(int argc, char **argv, char **argenv);
@@ -173,11 +173,12 @@ class Shell {
 		int							clear(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/man.cpp
-		int							man(void);
+		int							man(int argc, char **argv, char **argenv);
 		void						man_useradd(void);
 
 		// /Shell/commands/exit.cpp
 		int							exit(int argc, char **argv, char **argenv);
+		bool						is_number(const std::string &str);
 };
 
 #endif

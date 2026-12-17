@@ -17,18 +17,22 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO echo
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
 */
-int	Shell::echo(void) {
+int	Shell::echo(int argc, char **argv, char **argenv) {
+	(void)argenv;
 	bool newline = true;
-	size_t start = 0;
-	if (!this->command.args.empty() && this->command.args[0] == "-n") {
+	int start = 1;
+	if (argc > 1 && strcmp(argv[1], "-n") == 0) {
 		newline = false;
-		start = 1;
+		start = 2;
 	}
-	for (size_t i = start; i < this->command.args.size(); i++) {
+	for (int i = start; i < argc; i++) {
 		if (i > start) this->printf(" ");
-		this->printf("%s", this->command.args[i].c_str());
+		this->printf("%s", argv[i]);
 	}
 	if (newline) this->printf("\n");
 	return (0);

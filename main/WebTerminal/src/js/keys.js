@@ -20,8 +20,9 @@ function Enter(event) {
 		terminal.replaceChildren(input);
 		input.focus();
 	}
-	if (command === "exit") {
-		// OQUE FAZER???
+	const args = command.trim().split(/\s+/);
+	if (args[0] === "exit") {
+		input.remove();
 	}
 	ws.send(command + "\n");
 }

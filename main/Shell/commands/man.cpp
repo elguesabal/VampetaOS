@@ -8,6 +8,7 @@
   |                                                                            |
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  man                                                                       |
+  |  man_useradd                                                               |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -17,15 +18,27 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO man
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 CASO O COMANDO DO ARGUMENTO ESTEJA NA LISTA DO MANUAL
  * @return RETORNA 1 CASO O COMANDO DO ARGUMENTO NAO ESTEJA NA LISTA DO MANUAL
 */
-int	Shell::man(void) {
-	if (this->command.args[0] == "useradd") this->man_useradd();
-	else {
-		this->printf("No manual entry for %s\n", this->command.args[0].c_str());
+int	Shell::man(int argc, char **argv, char **argenv) {
+	(void)argenv;
+	if (argc < 2) {
+		this->printf("What manual page do you want?\n");
+		this->printf("For example, try 'man man'.\n");
 		return (1);
 	}
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "useradd") == 0) {
+            this->man_useradd();
+        } else {
+            this->printf("No manual entry for %s\n", argv[i]);
+            return (1);
+        }
+    }
 	return (0);
 }
 

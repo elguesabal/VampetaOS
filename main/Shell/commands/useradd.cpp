@@ -23,6 +23,9 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO useradd
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA 1 SE O ARQUIVO /etc/passwd NAO EXISTIR
  * @return RETORNA 1 SE O ARQUIVO /etc/shadow NAO EXISTIR
@@ -35,7 +38,8 @@
  * @return RETORNA ret SE useradd_create_user RETORNAR ALGO DIFERENTE DE 0
  * @return RETORNA ret SE useradd_create_directory RETORNAR ALGO DIFERENTE DE 0
 */
-int	Shell::useradd(void) {
+int	Shell::useradd(int argc, char **argv, char **argenv) {
+	(void)argenv;
 	if (!Sd::exist_file("/etc/passwd")) {
 		this->printf("useradd: cannot open /etc/passwd\n");
 		return (1);
@@ -51,16 +55,16 @@ int	Shell::useradd(void) {
 	bool create_home = false;
 	std::string comment;
 	std::string user;
-	for (size_t i = 0; i < this->command.args.size(); i++) {
-		const std::string &arg = this->command.args[i];
+	for (int i = 1; i < argc; i++) {
+		std::string arg(argv[i]);
 		if (arg == "-m") {
 			create_home = true;
 		} else if (arg == "-c") {
-			if (++i >= this->command.args.size()) {
+			if (++i >= argc) {
 				this->printf("useradd: option '-c' requires an argument\n");
 				return (1);
 			}
-			comment = this->command.args[i];
+			comment = argv[i];
 		} else if (!arg.empty() && arg[0] == '-') {
 			this->printf("useradd: invalid option '%s'\n", arg.c_str());
 			return (1);

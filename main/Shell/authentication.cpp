@@ -111,12 +111,8 @@ esp_err_t	Shell::create_user_shell(void) {
 		confirm_password = this->readline("Confirm your password: ");
 		if (confirm_password != password) this->printf("Passwords do not match.\n");
 	}
-	this->command.command = "useradd";
-	this->command.args.push_back("-m");
-	this->command.args.push_back("-c");
-	this->command.args.push_back(name);
-	this->command.args.push_back(user);
-	if (this->useradd() != 0) return (ESP_FAIL);
+	char *argv[] = { (char *)"useradd", (char *)"-m", (char *)"-c", (char *)name.c_str(), (char *)user.c_str(), NULL };
+	if (this->useradd(5, argv, NULL) != 0) return (ESP_FAIL);
 	if (!this->save_user_shell(this->get_user_passwd(user))) return (ESP_FAIL);
 	std::vector<std::string> shadow = Sd::read_file_lines("/etc/shadow");
 	std::string shadow_user = this->passwd_get_user_line(shadow);
