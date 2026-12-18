@@ -111,12 +111,12 @@ if (this->command.command == "test") {
 }
 	if (this->command.command == "useradd") this->useradd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "passwd") this->passwd();
-	else if (this->command.command == "pwd") this->pwd();
-	else if (this->command.command == "ls") this->ls();
-	else if (this->command.command == "cd") this->cd();
-	else if (this->command.command == "mkdir") this->mkdir();
-	else if (this->command.command == "rm") this->rm();
-	else if (this->command.command == "rmdir") this->rmdir();
+	else if (this->command.command == "pwd") this->pwd(argc, argv, argv + argc + 1);
+	else if (this->command.command == "ls") this->ls(argc, argv, argv + argc + 1);
+	else if (this->command.command == "cd") this->cd(argc, argv, argv + argc + 1);
+	else if (this->command.command == "mkdir") this->mkdir(argc, argv, argv + argc + 1);
+	else if (this->command.command == "rm") this->rm(argc, argv, argv + argc + 1);
+	else if (this->command.command == "rmdir") this->rmdir(argc, argv, argv + argc + 1);
 	else if (this->command.command == "echo") this->echo(argc, argv, argv + argc + 1);
 	else if (this->command.command == "cat") this->cat(argc, argv, argv + argc + 1);
 	else if (this->command.command == "clear") this->clear(argc, argv, argv + argc + 1);

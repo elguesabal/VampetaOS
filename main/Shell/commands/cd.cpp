@@ -18,20 +18,24 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO cd
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA -1 CASO EXISTA MAIS DE UM ARGUMENTO NO COMANDO
  * @return RETORNA -1 CASO cd_change_directory FALHAR
 */
-int	Shell::cd(void) {
-	if (this->command.args.size() > 1) {
+int	Shell::cd(int argc, char **argv, char **argenv) {
+	(void)argenv;
+	if (argc > 2) {
 		this->printf("cd: too many arguments\n");
 		return (1);
 	}
 	std::string path;
-	if (this->command.args.empty()) {
+	if (argc == 1) {
 		path = "/home/" + this->user;
 	} else {
-		path = this->command.args[0];
+		path = argv[1];
 	}
 	return (this->cd_change_directory(path));
 }

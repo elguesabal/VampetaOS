@@ -20,17 +20,22 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO rmdir
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA 1 SE rmdir_parse_args FALHAR
  * @return RETORNA 1 SE rmdir_resolve_path FALHAR
  * @return RETORNA 1 SE rmdir_remove_target FALHAR
 */
-int	Shell::rmdir(void) {
+int	Shell::rmdir(int argc, char **argv, char **argenv) {
+	(void)argc;
+	(void)argenv;
 	bool verbose = false;
 	bool ignore_non_empty = false;
 	bool error = false;
 	std::vector<std::string> operands;
-	if (!this->rmdir_parse_args(verbose, ignore_non_empty, operands)) return (1);
+	if (!this->rmdir_parse_args(argv, verbose, ignore_non_empty, operands)) return (1);
 	for (size_t i = 0; i < operands.size(); i++) {
 		std::string target;
 		if (!this->rmdir_resolve_path(operands[i], target)) {
@@ -46,6 +51,7 @@ int	Shell::rmdir(void) {
 /**
  * @author elguesabal
  * @brief INTERPRETA OS ARGUMENTOS DO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
  * @param verbose REFERENCIA QUE INDICA SE A FLAG -v FOI INFORMADA
  * @param ignore_non_empty REFERENCIA QUE INDICA SE A FLAG --ignore-fail-on-non-empty FOI INFORMADA
  * @param operands VETOR QUE ARMAZENA OS CAMINHOS RECEBIDOS COMO ARGUMENTOS
@@ -53,10 +59,10 @@ int	Shell::rmdir(void) {
  * @return RETORNA false SE HOUVER UMA FLAG INVALIDA
  * @return RETORNA false SE NAO HOUVER ARGUMENTOS INDICANDO O PATH
 */
-bool	Shell::rmdir_parse_args(bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands) {
+bool	Shell::rmdir_parse_args(char **argv, bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands) {
 	bool options = true;
-	for (size_t i = 0; i < this->command.args.size(); i++) {
-		const std::string &arg = this->command.args[i];
+	for (int i = 1; argv && argv[i]; i++) {
+		std::string arg(argv[i]);
 		if (options && arg == "--") {
 			options = false;
 			continue;

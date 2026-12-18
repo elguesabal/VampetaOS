@@ -21,16 +21,21 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO mkdir
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA 1 SE mkdir_parse_args FALHAR
  * @return RETORNA 1 SE mkdir_create_parents FALHAR
  * @return RETORNA 1 SE mkdir_create_target FALHAR
  */
-int	Shell::mkdir(void) {
+int	Shell::mkdir(int argc, char **argv, char **argenv) {
+	(void)argc;
+	(void)argenv;
 	bool parents = false;
 	bool error = false;
 	std::vector<std::string> operands;
-	if (!this->mkdir_parse_args(parents, operands)) return (1);
+	if (!this->mkdir_parse_args(argv, parents, operands)) return (1);
 	for (size_t i = 0; i < operands.size(); i++) {
 		std::string target;
 		if (!this->mkdir_resolve_path(operands[i], target)) {
@@ -55,16 +60,17 @@ int	Shell::mkdir(void) {
 /**
  * @author elguesabal
  * @brief INTERPRETA OS ARGUMENTOS DO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
  * @param parents REFERENCIA QUE INDICA SE A FLAG -p FOI INFORMADA
  * @param operands VETOR QUE ARMAZENA OS CAMINHOS RECEBIDOS
  * @return RETORNA true SE OS ARGUMENTOS FOREM VALIDOS
  * @return RETORNA false SE HOUVER UMA FLAG INVALIDA
  * @return RETORNA false SE NAO HOUVER ARGUMENTOS
  */
-bool	Shell::mkdir_parse_args(bool &parents, std::vector<std::string> &operands) {
+bool	Shell::mkdir_parse_args(char **argv, bool &parents, std::vector<std::string> &operands) {
 	bool options = true;
-	for (size_t i = 0; i < this->command.args.size(); i++) {
-		const std::string &arg = this->command.args[i];
+	for (int i = 1; argv && argv[i]; i++) {
+		std::string arg(argv[i]);
 		if (options && arg == "--") {
 			options = false;
 			continue;

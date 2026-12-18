@@ -20,19 +20,24 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO rm
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA 1 SE rm_parse_args FALHAR
  * @return RETORNA 1 SE rm_resolve_path FALHAR
  * @return RETORNA 1 SE rm_remove_target FALHAR
 */
-int	Shell::rm(void) {
+int	Shell::rm(int argc, char **argv, char **argenv) {
+	(void)argc;
+	(void)argenv;
 	bool force = false;
 	bool recursive = false;
 	bool remove_empty_dir = false;
 	bool verbose = false;
 	bool error = false;
 	std::vector<std::string> operands;
-	if (!this->rm_parse_args(force, recursive, remove_empty_dir, verbose, operands)) return (1);
+	if (!this->rm_parse_args(argv, force, recursive, remove_empty_dir, verbose, operands)) return (1);
 	for (size_t i = 0; i < operands.size(); i++) {
 		std::string target;
 		if (!this->rm_resolve_path(operands[i], target)) {
@@ -52,6 +57,7 @@ int	Shell::rm(void) {
 /**
  * @author elguesabal
  * @brief INTERPRETA OS ARGUMENTOS DO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
  * @param force REFERENCIA QUE INDICA SE A FLAG -f FOI INFORMADA
  * @param recursive REFERENCIA QUE INDICA SE A FLAG -r OU -R FOI INFORMADA
  * @param remove_empty_dir REFERENCIA QUE INDICA SE A FLAG -d FOI INFORMADA
@@ -61,10 +67,10 @@ int	Shell::rm(void) {
  * @return RETORNA false SE OUVER UMA FLAG INVALIDA
  * @return RETORNA false SE NAO OUVER ARGUMENTOS INDICANDO O PATH
 */
-bool	Shell::rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands) {
+bool	Shell::rm_parse_args(char **argv, bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands) {
 	bool options = true;
-	for (size_t i = 0; i < this->command.args.size(); i++) {
-		const std::string &arg = this->command.args[i];
+	for (int i = 1; argv && argv[i]; i++) {
+		std::string arg(argv[i]);
 		if (options && arg == "--") {
 			options = false;
 			continue;

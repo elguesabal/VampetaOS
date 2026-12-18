@@ -19,13 +19,17 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO ls
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA -1 CASO ls_list_directory FALHAR
  * @return RETORNA -1 CASO ls_list_arguments FALHAR
 */
-int	Shell::ls(void) {
-	if (this->command.args.empty()) return (Shell::ls_list_directory());
-	return (Shell::ls_list_arguments());
+int	Shell::ls(int argc, char **argv, char **argenv) {
+	(void)argenv;
+	if (argc == 1) return (this->ls_list_directory());
+	return (this->ls_list_arguments(argv));
 }
 
 /**
@@ -51,14 +55,15 @@ int	Shell::ls_list_directory(void) {
 /**
  * @author elguesabal
  * @brief PRINTA OS DIRETORIOS RECEBIDOS POR ARGUMENTO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA -1 CASO exist_dir FALHAR
  * @return RETORNA -1 CASO list_dir FALHAR
 */
-int	Shell::ls_list_arguments(void) {
+int	Shell::ls_list_arguments(char **argv) {
 	int status = 0;
-	for (size_t i = 0; i < this->command.args.size(); i++) {
-		const std::string &path = this->command.args[i];
+	for (int i = 1; argv && argv[i]; i++) {
+		const std::string path = argv[i];
 		if (!Sd::exist_dir(path.c_str())) {
 			this->printf("ls: cannot access '%s': %s\n", path.c_str(), strerror(errno));
 			status = 1;

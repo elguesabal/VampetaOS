@@ -131,33 +131,33 @@ class Shell {
 		bool						passwd_update_shadow(std::vector<std::string> &shadow, const std::string &shadow_user, const std::string &password);
 
 		// /Shell/commands/pwd.cpp
-		void						pwd(void);
+		int							pwd(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/ls.cpp
-		int							ls(void);
+		int							ls(int argc, char **argv, char **argenv);
 		int							ls_list_directory(void);
-		int							ls_list_arguments(void);
+		int							ls_list_arguments(char **argv);
 
 		// /Shell/commands/cd.cpp
-		int							cd(void);
+		int							cd(int argc, char **argv, char **argenv);
 		int							cd_change_directory(const std::string &path);
 
 		// /Shell/commands/mkdir.cpp
-		int							mkdir(void);
-		bool						mkdir_parse_args(bool &parents, std::vector<std::string> &operands);
+		int							mkdir(int argc, char **argv, char **argenv);
+		bool						mkdir_parse_args(char **argv, bool &parents, std::vector<std::string> &operands);
 		bool						mkdir_resolve_path(const std::string &operand, std::string &target);
 		bool						mkdir_create_target(const std::string &target);
 		bool						mkdir_create_parents(const std::string &target);
 
 		// /Shell/commands/rm.cpp
-		int							rm(void);
-		bool						rm_parse_args(bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
+		int							rm(int argc, char **argv, char **argenv);
+		bool						rm_parse_args(char **argv, bool &force, bool &recursive, bool &remove_empty_dir, bool &verbose, std::vector<std::string> &operands);
 		bool						rm_resolve_path(const std::string &operand, std::string &target);
 		bool						rm_remove_target(const std::string &target, const std::string &operand, bool force, bool recursive, bool remove_empty_dir, bool verbose);
 
 		// /Shell/commands/rmdir.cpp
-		int							rmdir(void);
-		bool						rmdir_parse_args(bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands);
+		int							rmdir(int argc, char **argv, char **argenv);
+		bool						rmdir_parse_args(char **argv, bool &verbose, bool &ignore_non_empty, std::vector<std::string> &operands);
 		bool						rmdir_resolve_path(const std::string &operand, std::string &target);
 		bool						rmdir_remove_target(const std::string &target, const std::string &operand, bool verbose, bool ignore_non_empty);
 
