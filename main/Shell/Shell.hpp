@@ -96,6 +96,7 @@ class Shell {
 		std::string					get_user_passwd(const std::string &user);
 		std::string					get_user_shadow(const std::string &user);
 		bool						save_user_shell(const std::string &passwd_user);
+		void						save_environment(void);
 
 		// /Shell/argument_manager/argument_manager.cpp
 		esp_err_t					argument_manager(const std::string &input, int *argc, char ***argv);
@@ -107,6 +108,9 @@ class Shell {
 
 		// /Shell/argument_manager/shell_history.cpp
 		esp_err_t					new_history(const std::string &input);
+
+		// /Shell/argument_manager/environment.cpp
+		std::vector<char *>			get_environments(void);
 
 		// /Shell/argument_manager/quotes.cpp
 
@@ -123,7 +127,7 @@ class Shell {
 		int							useradd_create_directory(const std::string &user, bool create_home);
 
 		// /Shell/commands/passwd.cpp
-		int							passwd(void);
+		int							passwd(int argc, char **argv, char **argenv);
 		std::string					passwd_get_user_line(std::vector<std::string> &shadow);
 		bool						passwd_user_has_password(const std::string &shadow_user);
 		bool						passwd_set_password(std::vector<std::string> &shadow, const std::string &shadow_user);
@@ -168,6 +172,9 @@ class Shell {
 		int							cat(int argc, char **argv, char **argenv);
 		int							cat_files(int argc, char **argv);
 		int							cat_stdin(void);
+
+		// /Shell/commands/env.cpp
+		int							env(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/clear.cpp
 		int							clear(int argc, char **argv, char **argenv);

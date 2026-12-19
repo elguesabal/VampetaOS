@@ -136,20 +136,12 @@ esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv
  * @brief METODO QUE ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argenv
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR AS VARIAVEIS DE AMBIENTE
  * @return RETORNA ESP_OK CASO argenv SEJA SALVO COM SUCESSO
- * @return RETORNA ESP_ERR_NO_MEM CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
+ * @return RETORNA ESP_ERR_NO_MEM SE get_environments FALHAR
 */
 esp_err_t	Shell::fill_in_argenv(char **argenv) {
-	for (size_t i = 0; i < this->environment.size(); i++) {
-		argenv[i] = new (std::nothrow) char[this->environment[i].size() + 1];
-		if (argenv[i] == NULL) {
-			for (size_t j = 0; j < i; j++) {
-				delete[] argenv[j];
-				argenv[j] = NULL;
-			}
-			return (ESP_ERR_NO_MEM);
-		}
-		memcpy(argenv[i], this->environment[i].c_str(), this->environment[i].size() + 1);
-	}
-	argenv[this->environment.size()] = NULL;
+	std::vector<char *> envs = this->get_environments();
+	if (envs.size() != this->environment.size()) return (ESP_ERR_NO_MEM);
+	for (int i = 0; i < envs.size(); i++) argenv[i] = envs[i];
+	argenv[envs.size()] = NULL;
 	return (ESP_OK);
 }

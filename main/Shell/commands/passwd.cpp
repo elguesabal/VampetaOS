@@ -22,12 +22,18 @@
 /**
  * @author elguesabal
  * @brief METODO RESPONSAVEL PELO COMANDO passwd
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
  * @return RETORNA 1 SE O USUARIO NAO FOR ENCONTRADO DENTRO DO ARQUIVO /etc/shadow
  * @return RETORNA 1 SE passwd_set_password FALHAR
  * @return RETORNA 1 SE passwd_change_password FALHAR
 */
-int	Shell::passwd(void) {
+int	Shell::passwd(int argc, char **argv, char **argenv) {
+	(void)argc;
+	(void)argv;
+	(void)argenv;
 	this->printf("Changing password for %s.\n", this->user.c_str());
 	std::vector<std::string> shadow = Sd::read_file_lines("/etc/shadow");
 	std::string shadow_user = this->passwd_get_user_line(shadow);
@@ -58,7 +64,7 @@ int	Shell::passwd(void) {
  * @return RETORNA UMA STRING VAZIA CASO O USUARIO NAO EXISTA OU OCORRA UM ERRO
 */
 std::string	Shell::passwd_get_user_line(std::vector<std::string> &shadow) {
-	if (shadow.empty() || this->user.empty()) return ("");
+	if (shadow.empty() || this->user.empty()) return (""); // DEVERIA LER A VARIAVEL DE AMBIENTE $USER
 	for (size_t i = 0; i < shadow.size(); i++) {
 		size_t separator = shadow[i].find(':');
 		if (separator == std::string::npos) continue;

@@ -110,7 +110,7 @@ if (this->command.command == "test") {
 	this->fd_output = this->fd;
 }
 	if (this->command.command == "useradd") this->useradd(argc, argv, argv + argc + 1);
-	else if (this->command.command == "passwd") this->passwd();
+	else if (this->command.command == "passwd") this->passwd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "pwd") this->pwd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "ls") this->ls(argc, argv, argv + argc + 1);
 	else if (this->command.command == "cd") this->cd(argc, argv, argv + argc + 1);
@@ -119,6 +119,7 @@ if (this->command.command == "test") {
 	else if (this->command.command == "rmdir") this->rmdir(argc, argv, argv + argc + 1);
 	else if (this->command.command == "echo") this->echo(argc, argv, argv + argc + 1);
 	else if (this->command.command == "cat") this->cat(argc, argv, argv + argc + 1);
+	else if (this->command.command == "env") this->env(argc, argv, argv + argc + 1);
 	else if (this->command.command == "clear") this->clear(argc, argv, argv + argc + 1);
 	else if (this->command.command == "man") this->man(argc, argv, argv + argc + 1);
 	else if (this->command.command == "exit") this->exit(argc, argv, argv + argc + 1);

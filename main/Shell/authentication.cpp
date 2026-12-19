@@ -36,6 +36,7 @@ esp_err_t	Shell::authentication_shell(void) {
 			if (this->create_user_shell() == ESP_OK) this->logged_in = true;
 		}
 	}
+	this->save_environment();
 	this->printf("\n");
 	return (ESP_OK);
 }
@@ -190,4 +191,21 @@ bool	Shell::save_user_shell(const std::string &passwd_user) {
 	this->home = fields[5];
 	this->path = this->home;
 	return (true);
+}
+
+/**
+ * @author elguesabal
+ * @brief SALVA AS VARIAVEIS DE AMBIENTE DENTRO DE this->environment
+*/
+void	Shell::save_environment(void) {
+	this->environment.push_back("NAME=" + this->gecos);
+	this->environment.push_back("PWD=" + this->path);
+	this->environment.push_back("HOME=" + this->home);
+	this->environment.push_back("USER=" + this->user);
+
+	// AGORA QUERO PEGAR AS VARIAVEIS ADICIONAIS EM /shell/ENVIRONMENT
+	std::vector<std::string> lines = Sd::read_file_lines("/shell/ENVIRONMENT"); // FALTA ADICIONAR VARIAVEIS TESTES
+	for (int i = 0; i < lines.size(); i++) {
+		this->environment.push_back(lines[i]);
+	}
 }
