@@ -26,6 +26,6 @@ int	Shell::pwd(int argc, char **argv, char **argenv) {
 	(void)argc;
 	(void)argv;
 	(void)argenv;
-	this->printf("%s\n", this->path.c_str()); // DEVERIA LER A VARIAVEL DE AMBIENTE $USER
+	this->printf("%s\n", this->path.c_str());
 	return (0);
 }

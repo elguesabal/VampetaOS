@@ -38,6 +38,16 @@ struct Command {
 
 /**
  * @author elguesabal
+ * @brief STRUCT RESPONSAVEL POR SALVAR UMA VARIAVEL DE AMBIENTE
+*/
+															struct Variable {
+																std::string	name;
+																std::string	value;
+																bool		exported;
+															};
+
+/**
+ * @author elguesabal
  * @brief CLASSE RESPONSAVEL POR GERENCIAR O SHELL
 */
 class Shell {
@@ -54,7 +64,9 @@ class Shell {
 		std::string					gecos;
 		std::string					home;
 		std::string					path;
-		std::vector<std::string>	environment;
+		// std::vector<std::string>	environment;
+		std::vector<Variable>		environment;
+		int							return_code; // REMOVER ESSA VARIAVEL E ADICIONAR $? A VARIAVEL DE AMBIENTE
 		Command						command;
 		// bool						sudo;
 
@@ -75,6 +87,7 @@ class Shell {
 		// /Shell/task.cpp
 		static void					task_shell(void *arg);
 		esp_err_t					wellcome_shell(void);
+		void						run_shellrc(void);
 		void						run_shell(void);
 		void						run_command(const std::string &input);
 		void						stop_task_shell(void);
@@ -110,7 +123,7 @@ class Shell {
 		esp_err_t					new_history(const std::string &input);
 
 		// /Shell/argument_manager/environment.cpp
-		std::vector<char *>			get_environments(void);
+		// std::vector<char *>			get_environments(void); // DESUSO
 
 		// /Shell/argument_manager/quotes.cpp
 
@@ -145,6 +158,7 @@ class Shell {
 		// /Shell/commands/cd.cpp
 		int							cd(int argc, char **argv, char **argenv);
 		int							cd_change_directory(const std::string &path);
+		void						update_path(const std::string &path);
 
 		// /Shell/commands/mkdir.cpp
 		int							mkdir(int argc, char **argv, char **argenv);

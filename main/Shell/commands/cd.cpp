@@ -9,6 +9,7 @@
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  cd                                                                        |
   |  cd_change_directory                                                       |
+  |  update_path                                                               |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -85,6 +86,38 @@ int	Shell::cd_change_directory(const std::string &path) {
 		this->printf("cd: %s: No such directory\n", path.c_str());
 		return (1);
 	}
-	this->path = target;
+	this->update_path(target);
 	return (0);
+}
+
+/**
+ * @author elguesabal
+ * @brief ATUALIZA O CAMINHO INTERNO E A VARIAVEL DE AMBIENTE PWD
+ * @param path CAMINHO DO NOVO DIRETORIO
+*/
+void	Shell::update_path(const std::string &path) {
+	this->path = path;
+	for (int i = 0; i < this->environment.size(); i++) {
+		// if (this->environment[i].compare(0, 4, "PWD=") == 0) {
+		// 	this->environment[i] = "PWD=" + path;
+		// 	return;
+		// }
+
+
+
+		if (this->environment[i].name == "PWD") {
+			this->environment[i].value = path;
+			return;
+		}
+	}
+
+
+// for (size_t i = 0; i < this->environment.size(); i++) { // DEVO IMPLEMENTAR OLDPWD???
+// 	if (this->environment[i].name == "OLDPWD") {
+// 		this->environment[i].value = old_path;
+// 	}
+// 	else if (this->environment[i].name == "PWD") {
+// 		this->environment[i].value = path;
+// 	}
+// }
 }
