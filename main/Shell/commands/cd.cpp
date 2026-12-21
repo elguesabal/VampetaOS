@@ -39,6 +39,10 @@ int	Shell::cd(int argc, char **argv, char **argenv) {
 		path = argv[1];
 	}
 	return (this->cd_change_directory(path));
+
+//  else if (argv[1] == "-") { // IMPLEMENTAR "cd -"
+// 		this->printf("%s\n");
+// 	}
 }
 
 /**
@@ -92,32 +96,21 @@ int	Shell::cd_change_directory(const std::string &path) {
 
 /**
  * @author elguesabal
- * @brief ATUALIZA O CAMINHO INTERNO E A VARIAVEL DE AMBIENTE PWD
+ * @brief ATUALIZA O CAMINHO INTERNO E A VARIAVEL DE AMBIENTE PWD E OLDPWD
  * @param path CAMINHO DO NOVO DIRETORIO
 */
 void	Shell::update_path(const std::string &path) {
-	this->path = path;
-	for (int i = 0; i < this->environment.size(); i++) {
-		// if (this->environment[i].compare(0, 4, "PWD=") == 0) {
-		// 	this->environment[i] = "PWD=" + path;
-		// 	return;
-		// }
-
-
-
-		if (this->environment[i].name == "PWD") {
-			this->environment[i].value = path;
-			return;
-		}
+	Variable *pwd = this->find_variable("PWD");
+	Variable *oldpwd = this->find_variable("OLDPWD");
+	if (pwd != NULL) {
+		pwd->value = path;
+	} else {
+		this->environment.push_back({"PWD", path, true});
 	}
-
-
-// for (size_t i = 0; i < this->environment.size(); i++) { // DEVO IMPLEMENTAR OLDPWD???
-// 	if (this->environment[i].name == "OLDPWD") {
-// 		this->environment[i].value = old_path;
-// 	}
-// 	else if (this->environment[i].name == "PWD") {
-// 		this->environment[i].value = path;
-// 	}
-// }
+	if (oldpwd != NULL) {
+		oldpwd->value = this->path;
+	} else {
+		this->environment.push_back({"OLDPWD", this->path, true});
+	}
+	this->path = path;
 }

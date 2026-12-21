@@ -20,6 +20,16 @@
 
 /**
  * @author elguesabal
+ * @brief STRUCT RESPONSAVEL POR SALVAR UMA VARIAVEL DE AMBIENTE
+*/
+struct Variable {
+	std::string	name;
+	std::string	value;
+	bool		exported;
+};
+
+/**
+ * @author elguesabal
  * @brief STRUCT RESPONSAVEL POR ORGANIZAR OS COMANDOS E ARGUMENTOS
 */
 struct Command {
@@ -35,16 +45,6 @@ struct Command {
 		this->args.clear();
 	}
 };
-
-/**
- * @author elguesabal
- * @brief STRUCT RESPONSAVEL POR SALVAR UMA VARIAVEL DE AMBIENTE
-*/
-															struct Variable {
-																std::string	name;
-																std::string	value;
-																bool		exported;
-															};
 
 /**
  * @author elguesabal
@@ -123,7 +123,8 @@ class Shell {
 		esp_err_t					new_history(const std::string &input);
 
 		// /Shell/argument_manager/environment.cpp
-		// std::vector<char *>			get_environments(void); // DESUSO
+		bool  						exist_variable(const std::string &name);
+		Variable					*find_variable(const std::string &name);
 
 		// /Shell/argument_manager/quotes.cpp
 

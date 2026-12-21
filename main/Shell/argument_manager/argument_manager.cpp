@@ -39,12 +39,11 @@ esp_err_t	Shell::argument_manager(const std::string &input, int *argc, char ***a
 	std::vector<std::string> new_input = this->input_vector(input);
 	if (this->parse_input(new_input) != ESP_OK) return (ESP_FAIL);
 	if (this->fill_in_argc(new_input, argc) != ESP_OK) return (ESP_FAIL);
-	// *argv = new (std::nothrow) char*[*argc + 1 + this->environment.size() + 1](); // AKI EU TO ARMAZENANDO ATE PARA VARIAVEIS NAO EXPORTADAS
-size_t exported_count = 0;
-for (size_t i = 0; i < this->environment.size(); i++) {
-	if (this->environment[i].exported) exported_count++;
-}
-*argv = new (std::nothrow) char*[*argc + 1 + exported_count + 1]();
+	size_t exported_count = 0;
+	for (size_t i = 0; i < this->environment.size(); i++) {
+		if (this->environment[i].exported) exported_count++;
+	}
+	*argv = new (std::nothrow) char*[*argc + 1 + exported_count + 1]();
 	if (*argv == NULL) return (ESP_ERR_NO_MEM);
 	if (this->fill_in_argv(new_input, *argv) != ESP_OK){
 		delete[] *argv;
@@ -144,18 +143,9 @@ esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv
  * @return RETORNA ESP_ERR_NO_MEM SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
 */
 esp_err_t	Shell::fill_in_argenv(char **argenv) {
-	// std::vector<char *> envs = this->get_environments_not_exported();
-	// if (envs.size() != this->environment.size()) return (ESP_ERR_NO_MEM);
-	// for (int i = 0; i < envs.size(); i++) argenv[i] = envs[i];
-	// argenv[envs.size()] = NULL;
-	// return (ESP_OK);
-
-
-
 	size_t index = 0;
-	for (size_t i = 0; i < this->environment.size(); i++)
-	{
-		if (!this->environment[i].exported) continue; // VERIFICAR SE DEVO ENVIAR VARIAVEIS NAO EXPORTADAS CASO SEJA UM COMANDO BUILT IN
+	for (size_t i = 0; i < this->environment.size(); i++) {
+		if (!this->environment[i].exported) continue;
 		const std::string env = this->environment[i].name + "=" + this->environment[i].value;
 		argenv[index] = new (std::nothrow) char[env.size() + 1];
 		if (argenv[index] == NULL) {
