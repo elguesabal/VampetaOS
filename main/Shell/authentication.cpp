@@ -198,30 +198,16 @@ bool	Shell::save_user_shell(const std::string &passwd_user) {
  * @brief SALVA AS VARIAVEIS DE AMBIENTE DENTRO DE this->environment
 */
 void	Shell::save_environment(void) {
-	this->environment.push_back({"?", "0", false});
-	this->environment.push_back({"NAME", this->gecos, true});
-	this->environment.push_back({"PWD", this->path, true});
-	this->environment.push_back({"HOME", this->home, true});
-	this->environment.push_back({"USER", this->user, true});
+	this->update_environment("?", "0");
+	this->update_environment("NAME", this->gecos, true);
+	this->update_environment("PWD", this->path, true);
+	this->update_environment("HOME", this->home, true);
+	this->update_environment("USER", this->user, true);
 	std::vector<std::string> lines = Sd::read_file_lines("/shell/ENVIRONMENT");
 	for (size_t i = 0; i < lines.size(); i++) {
 		if (lines[i].empty() || lines[i][0] == '#') continue;
-		size_t separator = lines[i].find('=');
-		if (separator == std::string::npos) continue;
-		Variable variable;
-		variable.name = lines[i].substr(0, separator);
-		variable.value = lines[i].substr(separator + 1);
-		variable.exported = true;
-		bool found = false;
-		for (size_t j = 0; j < this->environment.size(); j++) {
-			if (variable.name == this->environment[j].name) {
-				this->environment[j].value = variable.value;
-				found = true;
-				break;
-			}
-		}
-		if (!found) this->environment.push_back(variable);
+		if (!this->is_variable_declaration(lines[i])) continue;
+		Variable variable = this->parse_variable(lines[i]);
+		this->update_environment(variable.name, variable.value, true);
 	}
 }
-
-

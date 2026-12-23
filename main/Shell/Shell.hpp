@@ -64,9 +64,7 @@ class Shell {
 		std::string					gecos;
 		std::string					home;
 		std::string					path;
-		// std::vector<std::string>	environment;
 		std::vector<Variable>		environment;
-		int							return_code; // REMOVER ESSA VARIAVEL E ADICIONAR $? A VARIAVEL DE AMBIENTE
 		Command						command;
 		// bool						sudo;
 
@@ -89,7 +87,7 @@ class Shell {
 		esp_err_t					wellcome_shell(void);
 		void						run_shellrc(void);
 		void						run_shell(void);
-		void						run_command(const std::string &input);
+		int							run_command(const std::string &input);
 		void						stop_task_shell(void);
 		void						free_arguments(char **argv);
 
@@ -112,19 +110,26 @@ class Shell {
 		void						save_environment(void);
 
 		// /Shell/argument_manager/argument_manager.cpp
-		esp_err_t					argument_manager(const std::string &input, int *argc, char ***argv);
+		int							argument_manager(const std::string &input, int *argc, char ***argv);
 		std::vector<std::string>	input_vector(const std::string &input);
-		esp_err_t					parse_input(const std::vector<std::string> &input);
-		esp_err_t					fill_in_argc(const std::vector<std::string> &input, int *argc);
-		esp_err_t					fill_in_argv(const std::vector<std::string> &input, char **argv);
-		esp_err_t					fill_in_argenv(char **argenv);
+		int							parse_input(const std::vector<std::string> &input);
+		int							fill_in_argc(const std::vector<std::string> &input, int *argc);
+		int							fill_in_argv(const std::vector<std::string> &input, char **argv);
+		int							fill_in_argenv(char **argenv);
 
 		// /Shell/argument_manager/shell_history.cpp
 		esp_err_t					new_history(const std::string &input);
 
 		// /Shell/argument_manager/environment.cpp
-		bool  						exist_variable(const std::string &name);
+		bool						is_valid_name_variable(const std::string &name);
+		bool						is_variable_declaration(const std::string &str);
+		Variable					parse_variable(const std::string &str);
+		bool						exist_variable(const std::string &name);
 		Variable					*find_variable(const std::string &name);
+		void						update_environment(const std::string &name, const std::string &value);
+		void						update_environment(const std::string &name, const std::string &value, bool exported);
+		void						update_environment(const Variable &variable);
+		void						remove_variable(const std::string &name);
 
 		// /Shell/argument_manager/quotes.cpp
 
@@ -190,6 +195,12 @@ class Shell {
 
 		// /Shell/commands/env.cpp
 		int							env(int argc, char **argv, char **argenv);
+
+		// /Shell/commands/export.cpp
+		int							command_export(int argc, char **argv, char **argenv);
+
+		// /Shell/commands/unset.cpp
+		int							unset(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/clear.cpp
 		int							clear(int argc, char **argv, char **argenv);

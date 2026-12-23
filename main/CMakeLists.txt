@@ -49,6 +49,8 @@ idf_component_register(
         "Shell/commands/echo.cpp"
         "Shell/commands/cat.cpp"
         "Shell/commands/env.cpp"
+        "Shell/commands/export.cpp"
+        "Shell/commands/unset.cpp"
         "Shell/commands/clear.cpp"
         "Shell/commands/man.cpp"
         "Shell/commands/exit.cpp"

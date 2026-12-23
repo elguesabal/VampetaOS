@@ -23,8 +23,9 @@
  * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
  * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
- * @return RETORNA -1 CASO EXISTA MAIS DE UM ARGUMENTO NO COMANDO
- * @return RETORNA -1 CASO cd_change_directory FALHAR
+ * @return RETORNA 1 CASO EXISTA MAIS DE UM ARGUMENTO NO COMANDO
+ * @return RETORNA 1 CASO A FLAG - SEJA USADA E NAO EXISTA A VARIAVEL DE AMBIENTE OLDPWD
+ * @return RETORNA 1 CASO cd_change_directory FALHAR
 */
 int	Shell::cd(int argc, char **argv, char **argenv) {
 	(void)argenv;
@@ -35,14 +36,18 @@ int	Shell::cd(int argc, char **argv, char **argenv) {
 	std::string path;
 	if (argc == 1) {
 		path = "/home/" + this->user;
+	} else if (strcmp(argv[1], "-") == 0) {
+		Variable *oldpwd = this->find_variable("OLDPWD");
+		if (oldpwd == NULL) {
+			this->printf("cd: OLDPWD not set\n");
+			return (1);
+		}
+		this->printf("%s\n", oldpwd->value.c_str());
+		path = oldpwd->value;
 	} else {
 		path = argv[1];
 	}
 	return (this->cd_change_directory(path));
-
-//  else if (argv[1] == "-") { // IMPLEMENTAR "cd -"
-// 		this->printf("%s\n");
-// 	}
 }
 
 /**
@@ -50,8 +55,8 @@ int	Shell::cd(int argc, char **argv, char **argenv) {
  * @brief MUDA O DIRETORIO ATUAL
  * @param path CAMINHO DO NOVO DIRETORIO
  * @return RETORNA 0 SE O COMANDO RODAR SEM ERROS
- * @return RETORNA -1 CASO path ESTEJA VAZIO
- * @return RETORNA -1 CASO O DIRETORIO NAO SEJA ENCONTRADO
+ * @return RETORNA 1 CASO path ESTEJA VAZIO
+ * @return RETORNA 1 CASO O DIRETORIO NAO SEJA ENCONTRADO
 */
 int	Shell::cd_change_directory(const std::string &path) {
 	if (path.empty()) {
@@ -100,17 +105,7 @@ int	Shell::cd_change_directory(const std::string &path) {
  * @param path CAMINHO DO NOVO DIRETORIO
 */
 void	Shell::update_path(const std::string &path) {
-	Variable *pwd = this->find_variable("PWD");
-	Variable *oldpwd = this->find_variable("OLDPWD");
-	if (pwd != NULL) {
-		pwd->value = path;
-	} else {
-		this->environment.push_back({"PWD", path, true});
-	}
-	if (oldpwd != NULL) {
-		oldpwd->value = this->path;
-	} else {
-		this->environment.push_back({"OLDPWD", this->path, true});
-	}
+	this->update_environment("OLDPWD", this->path, true);
+	this->update_environment("PWD", path, true);
 	this->path = path;
 }

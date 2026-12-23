@@ -25,32 +25,35 @@
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
  * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
- * @return RETORNA ESP_OK SE AS VARIAVEIS FOREM PREENCHIDAS CORRETAMENTE
- * @return RETORNA ESP_FAIL SE parse_input FALHAR
- * @return RETORNA ESP_FAIL SE fill_in_argc FALHAR
- * @return RETORNA ESP_FAIL *argv FOR NULL DEPOIS DA ALOCACAO DE MEMORIA
- * @return RETORNA ESP_FAIL SE fill_in_argv FALHAR
- * @return RETORNA ESP_FAIL SE fill_in_argenv FALHAR
+ * @return RETORNA 0 SE AS VARIAVEIS FOREM PREENCHIDAS CORRETAMENTE
+ * @return RETORNA 1 SE input ESTIVER VAZIO
+ * @return RETORNA 1 SE argc FOR NULL
+ * @return RETORNA 1 SE argv FOR NULL
+ * @return RETORNA 1 SE parse_input FALHAR
+ * @return RETORNA 1 SE fill_in_argc FALHAR
+ * @return RETORNA 1 *argv FOR NULL DEPOIS DA ALOCACAO DE MEMORIA
+ * @return RETORNA 1 SE fill_in_argv FALHAR
+ * @return RETORNA 1 SE fill_in_argenv FALHAR
 */
-esp_err_t	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {	
-	if (argc == NULL || argv == NULL) return (ESP_ERR_INVALID_ARG);
+int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
+	if (input.empty() || argc == NULL || argv == NULL) return (1);
 	*argc = 0;
 	*argv = NULL;
 	std::vector<std::string> new_input = this->input_vector(input);
-	if (this->parse_input(new_input) != ESP_OK) return (ESP_FAIL);
-	if (this->fill_in_argc(new_input, argc) != ESP_OK) return (ESP_FAIL);
+	if (this->parse_input(new_input) != 0) return (1);
+	if (this->fill_in_argc(new_input, argc) != 0) return (1);
 	size_t exported_count = 0;
 	for (size_t i = 0; i < this->environment.size(); i++) {
 		if (this->environment[i].exported) exported_count++;
 	}
 	*argv = new (std::nothrow) char*[*argc + 1 + exported_count + 1]();
 	if (*argv == NULL) return (ESP_ERR_NO_MEM);
-	if (this->fill_in_argv(new_input, *argv) != ESP_OK){
+	if (this->fill_in_argv(new_input, *argv) != 0){
 		delete[] *argv;
 		*argv = NULL;
 		return (ESP_ERR_NO_MEM);
 	}
-	if (this->fill_in_argenv((*argv + *argc + 1)) != ESP_OK) {
+	if (this->fill_in_argenv((*argv + *argc + 1)) != 0) {
 		for (int i = 0; i < *argc; i++) {
 			delete[] (*argv)[i];
 			(*argv)[i] = NULL;
@@ -59,7 +62,7 @@ esp_err_t	Shell::argument_manager(const std::string &input, int *argc, char ***a
 		*argv = NULL;
 		return (ESP_ERR_NO_MEM);
 	}
-	return (ESP_OK);
+	return (0);
 }
 
 /**
@@ -87,16 +90,16 @@ std::vector<std::string>	Shell::input_vector(const std::string &input) {
  * @author elguesabal
  * @brief INTERPRETA A ENTRADA RECEBIDA E SEPARA O COMANDO DOS SEUS ARGUMENTOS
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
- * @return RETORNA ESP_OK CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
- * @return RETORNA ESP_FAIL CASO A ENTRADA SEJA VAZIA
- * @return RETORNA ESP_FAIL CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
+ * @return RETORNA 0 CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
+ * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA
+ * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
 */
-esp_err_t	Shell::parse_input(const std::vector<std::string> &input) {
+int	Shell::parse_input(const std::vector<std::string> &input) {
 	this->command.clear();
-	if (input.empty()) return (ESP_FAIL);
+	if (input.empty()) return (1);
 	this->command.command = input[0];
 	this->command.args.assign(input.begin() + 1, input.end());
-	return (ESP_OK);
+	return (0);
 }
 
 /**
@@ -104,11 +107,11 @@ esp_err_t	Shell::parse_input(const std::vector<std::string> &input) {
  * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR CALCULA O TAMANHO DOS ARGUMENTOS E SALVA DENTRO DE argc
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
  * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
- * @return RETORNA ESP_OK CASO argc SEJA SALVO COM SUCESSO
+ * @return RETORNA 0 CASO argc SEJA SALVO COM SUCESSO
 */
-esp_err_t	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) {
+int	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) {
 	*argc = input.size();
-	return (ESP_OK);
+	return (0);
 }
 
 /**
@@ -116,10 +119,10 @@ esp_err_t	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) 
  * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR E ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argv
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
- * @return RETORNA ESP_OK CASO argv SEJA SALVO COM SUCESSO
+ * @return RETORNA 0 CASO argv SEJA SALVO COM SUCESSO
  * @return RETORNA ESP_ERR_NO_MEM CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
 */
-esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
+int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
 	for (int i = 0; i < input.size(); i++) {
 		argv[i] = new (std::nothrow) char[input[i].size() + 1];
 		if (argv[i] == NULL) {
@@ -132,17 +135,17 @@ esp_err_t	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv
 		memcpy(argv[i], input[i].c_str(), input[i].size() + 1);
 	}
 	argv[input.size()] = NULL;
-	return (ESP_OK);
+	return (0);
 }
 
 /**
  * @author elguesabal
  * @brief METODO QUE ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argenv
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR AS VARIAVEIS DE AMBIENTE
- * @return RETORNA ESP_OK CASO argenv SEJA SALVO COM SUCESSO
+ * @return RETORNA 0 CASO argenv SEJA SALVO COM SUCESSO
  * @return RETORNA ESP_ERR_NO_MEM SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
 */
-esp_err_t	Shell::fill_in_argenv(char **argenv) {
+int	Shell::fill_in_argenv(char **argenv) {
 	size_t index = 0;
 	for (size_t i = 0; i < this->environment.size(); i++) {
 		if (!this->environment[i].exported) continue;
@@ -156,5 +159,5 @@ esp_err_t	Shell::fill_in_argenv(char **argenv) {
 		index++;
 	}
 	argenv[index] = NULL;
-	return (ESP_OK);
+	return (0);
 }
