@@ -38,6 +38,7 @@ idf_component_register(
         "Shell/argument_manager/shell_history.cpp"
         "Shell/argument_manager/environment.cpp"
         "Shell/argument_manager/quotes.cpp"
+        "Shell/commands/variable_declaration.cpp"
         "Shell/commands/useradd.cpp"
         "Shell/commands/passwd.cpp"
         "Shell/commands/pwd.cpp"

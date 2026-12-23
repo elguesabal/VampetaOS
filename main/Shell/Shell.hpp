@@ -130,9 +130,15 @@ class Shell {
 		void						update_environment(const std::string &name, const std::string &value, bool exported);
 		void						update_environment(const Variable &variable);
 		void						remove_variable(const std::string &name);
+		void						expand_variable(std::string &input);
 
 		// /Shell/argument_manager/quotes.cpp
+		void						quotes(std::string &input);
+		void						remove_quotes(std::string &input);
+		void						restore_characters(std::vector<std::string> &input);
 
+		// /Shell/commands/variable_declaration.cpp
+		int							variable_declaration(int argc, char **argv, char **argenv);
 
 		// /Shell/commands/useradd.cpp
 		int							useradd(int argc, char **argv, char **argenv);

@@ -99,7 +99,6 @@ int	Shell::run_command(const std::string &input) {
 	this->new_history(input);
 	int argc;
 	char **argv;
-	// if (this->argument_manager(input, &argc, &argv) != ESP_OK) return (1); // argument_manager DEVERIA RETORNAR UM INT
 	int return_code = this->argument_manager(input, &argc, &argv);
 	if (return_code != 0) return (return_code);
 // print_command(this->command);
@@ -131,11 +130,8 @@ if (this->command.command == "test") {
 	// this->printf("%d\n", this->return_code);
 }
 
-	if (this->is_variable_declaration(input)) {
-		Variable variable = this->parse_variable(input);
-		if (!variable.name.empty()) this->update_environment(variable.name, variable.value);
-		return (0);
-	} else if (this->command.command == "useradd") return_code = this->useradd(argc, argv, argv + argc + 1);
+	if (this->is_variable_declaration(argv[0])) return_code = this->variable_declaration(argc, argv, argv + argc + 1);
+	else if (this->command.command == "useradd") return_code = this->useradd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "passwd") return_code = this->passwd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "pwd") return_code = this->pwd(argc, argv, argv + argc + 1);
 	else if (this->command.command == "ls") return_code = this->ls(argc, argv, argv + argc + 1);

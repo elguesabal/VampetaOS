@@ -39,7 +39,12 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 	if (input.empty() || argc == NULL || argv == NULL) return (1);
 	*argc = 0;
 	*argv = NULL;
-	std::vector<std::string> new_input = this->input_vector(input);
+	std::string command = input;
+	this->quotes(command);
+this->remove_quotes(command);
+	this->expand_variable(command);
+	std::vector<std::string> new_input = this->input_vector(command);
+this->restore_characters(new_input);
 	if (this->parse_input(new_input) != 0) return (1);
 	if (this->fill_in_argc(new_input, argc) != 0) return (1);
 	size_t exported_count = 0;

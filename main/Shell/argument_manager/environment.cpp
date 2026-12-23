@@ -16,6 +16,7 @@
   |  update_environment                                                        |
   |  update_environment                                                        |
   |  remove_variable                                                           |
+  |  expand_variable                                                           |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -77,7 +78,7 @@ Variable	Shell::parse_variable(const std::string &str) {
  * @return RETORNA true SE ENCONTRAR A VARIAVEL DE AMBIENTE
  * @return RETORNA false SE NAO ENCONTRAR A VARIAVEL DE AMBIENTE
 */
-bool  Shell::exist_variable(const std::string &name) { // ACHO QUE NUNCA FOI USADA
+bool  Shell::exist_variable(const std::string &name) {										// ACHO QUE NUNCA FOI USADA
 	for (size_t i = 0; i < this->environment.size(); i++) {
 		if (name == this->environment[i].name) return (true);
 	}
@@ -154,5 +155,47 @@ void	Shell::remove_variable(const std::string &name) {
 			this->environment.erase(this->environment.begin() + i);
 			return;
 		}
+	}
+}
+
+/**
+ * @author elguesabal
+ * @brief EXPANDE A VARIAVEL DE AMBIENTE SUBSTITUINDO SEU NOME PELO SEU VALOR
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+*/
+void	Shell::expand_variable(std::string &input) {
+	size_t i = 0;
+	while (i < input.size()) {
+		if (input[i] != '$') {
+			i++;
+			continue;
+		}
+		size_t start = i + 1;
+		size_t end = start;
+		bool braces = false;
+		if (start < input.size() && input[start] == '{') {
+			braces = true;
+			start++;
+			end = start;
+			while (end < input.size() && input[end] != '}') end++;
+			if (end == input.size()) {
+				i++;
+				continue;
+			}
+		}
+		else {
+			while (end < input.size() && ((input[end] >= 'A' && input[end] <= 'Z') || (input[end] >= 'a' && input[end] <= 'z') || (input[end] >= '0' && input[end] <= '9') || input[end] == '_')) end++;
+		}
+		std::string name = input.substr(start, end - start);
+		if (!this->is_valid_name_variable(name)) {
+			i++;
+			continue;
+		}
+		Variable *variable = this->find_variable(name);
+		std::string value;
+		if (variable != NULL) value = variable->value;
+		size_t length = end - i + (braces ? 1 : 0);
+		input.replace(i, length, value);
+		i += value.size();
 	}
 }
