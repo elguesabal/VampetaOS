@@ -134,6 +134,8 @@ class Shell {
 
 		// /Shell/argument_manager/quotes.cpp
 		void						quotes(std::string &input);
+		bool						closing_quotes(const std::string &input, size_t pos, char quote);
+		void						swap_caracter(char *c, int single_quotes, int double_quotes);
 		void						remove_quotes(std::string &input);
 		void						restore_characters(std::vector<std::string> &input);
 

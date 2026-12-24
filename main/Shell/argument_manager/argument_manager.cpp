@@ -41,6 +41,14 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 	*argv = NULL;
 	std::string command = input;
 	this->quotes(command);
+for (size_t i = 0; i < command.size(); i++) {
+	if (command[i] > 0) {
+		::printf("%c", command[i]);
+	} else {
+		::printf("%d", command[i]);
+	}
+}
+::printf("\n\n");
 this->remove_quotes(command);
 	this->expand_variable(command);
 	std::vector<std::string> new_input = this->input_vector(command);
