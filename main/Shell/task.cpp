@@ -80,15 +80,15 @@ void	Shell::run_shell(void) {
 	}
 }
 
-																																												void	print_command(const Command &command) {
-																																													::printf("command ---> %s\t", command.command.c_str());
-																																													::printf("args ---> { ");
-																																													for (size_t i = 0; i < command.args.size(); i++) {
-																																														::printf("%s", command.args[i].c_str());
-																																														if (i + 1 < command.args.size()) ::printf(", ");
-																																													}
-																																													::printf(" }\n");
+																																											void	print_command(const Command &command) {
+																																												::printf("command ---> %s\t", command.command.c_str());
+																																												::printf("args ---> { ");
+																																												for (size_t i = 0; i < command.args.size(); i++) {
+																																													::printf("%s", command.args[i].c_str());
+																																													if (i + 1 < command.args.size()) ::printf(", ");
 																																												}
+																																												::printf(" }\n");
+																																											}
 /**
  * @author elguesabal
  * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO (METODO CHAMADO POR task_shell)

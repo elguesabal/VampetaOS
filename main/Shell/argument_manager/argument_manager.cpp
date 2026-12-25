@@ -50,7 +50,7 @@ for (size_t i = 0; i < command.size(); i++) {
 }
 ::printf("\n\n");
 this->remove_quotes(command);
-	this->expand_variable(command);
+this->expand_variable(command);
 	std::vector<std::string> new_input = this->input_vector(command);
 this->restore_characters(new_input);
 	if (this->parse_input(new_input) != 0) return (1);

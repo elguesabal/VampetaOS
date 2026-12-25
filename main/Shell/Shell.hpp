@@ -124,7 +124,7 @@ class Shell {
 		bool						is_valid_name_variable(const std::string &name);
 		bool						is_variable_declaration(const std::string &str);
 		Variable					parse_variable(const std::string &str);
-		bool						exist_variable(const std::string &name);
+		// bool						exist_variable(const std::string &name); // ACHO QUE NUNCA FOI USADA
 		Variable					*find_variable(const std::string &name);
 		void						update_environment(const std::string &name, const std::string &value);
 		void						update_environment(const std::string &name, const std::string &value, bool exported);

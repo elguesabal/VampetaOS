@@ -78,12 +78,12 @@ Variable	Shell::parse_variable(const std::string &str) {
  * @return RETORNA true SE ENCONTRAR A VARIAVEL DE AMBIENTE
  * @return RETORNA false SE NAO ENCONTRAR A VARIAVEL DE AMBIENTE
 */
-bool  Shell::exist_variable(const std::string &name) {										// ACHO QUE NUNCA FOI USADA
-	for (size_t i = 0; i < this->environment.size(); i++) {
-		if (name == this->environment[i].name) return (true);
-	}
-	return (false);
-}
+// bool  Shell::exist_variable(const std::string &name) {									// ACHO QUE NUNCA FOI USADA
+// 	for (size_t i = 0; i < this->environment.size(); i++) {
+// 		if (name == this->environment[i].name) return (true);
+// 	}
+// 	return (false);
+// }
 
 /**
  * @author elguesabal
