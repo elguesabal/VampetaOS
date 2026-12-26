@@ -42,17 +42,17 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 	std::string command = input;
 	this->quotes(command);
 for (size_t i = 0; i < command.size(); i++) {
-	if (command[i] > 0) {
-		::printf("%c", command[i]);
+	if (static_cast<signed char>(command[i]) < 0) {
+		::printf("[%d]", static_cast<signed char>(command[i]));
 	} else {
-		::printf("%d", command[i]);
+		::printf("%c", command[i]);
 	}
 }
 ::printf("\n\n");
-this->remove_quotes(command);
-this->expand_variable(command);
+	this->remove_quotes(command);
+	this->expand_variable(command);
 	std::vector<std::string> new_input = this->input_vector(command);
-this->restore_characters(new_input);
+	this->restore_characters(new_input);
 	if (this->parse_input(new_input) != 0) return (1);
 	if (this->fill_in_argc(new_input, argc) != 0) return (1);
 	size_t exported_count = 0;
