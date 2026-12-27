@@ -73,20 +73,6 @@ Variable	Shell::parse_variable(const std::string &str) {
 
 /**
  * @author elguesabal
- * @brief PROCURA UMA VARIAVEL DE AMBIENTE (INCLUSE AS NAO EXPORTADAS)
- * @param name NOME DA VARIAVEL DE AMBIENTE
- * @return RETORNA true SE ENCONTRAR A VARIAVEL DE AMBIENTE
- * @return RETORNA false SE NAO ENCONTRAR A VARIAVEL DE AMBIENTE
-*/
-// bool  Shell::exist_variable(const std::string &name) {								// ACHO QUE NUNCA FOI USADA
-// 	for (size_t i = 0; i < this->environment.size(); i++) {
-// 		if (name == this->environment[i].name) return (true);
-// 	}
-// 	return (false);
-// }
-
-/**
- * @author elguesabal
  * @brief PROCURA UMA VARIAVEL DE AMBIENTE (INCLUSE AS NAO EXPORTADAS) E RETORNA O SEU ENDERECO DE MEMORIA
  * @param name NOME DA VARIAVEL DE AMBIENTE
  * @return RETORNA ENDERECO DE MEMORIA DA VARIAVEL SE ENCONTRAR A VARIAVEL DE AMBIENTE

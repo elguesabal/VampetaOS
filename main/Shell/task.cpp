@@ -11,6 +11,7 @@
   |  wellcome_shell                                                            |
   |  run_shellrc                                                               |
   |  run_shell                                                                 |
+  |  run_input                                                                 |
   |  run_command                                                               |
   |  stop_task_shell                                                           |
   |  free_arguments                                                            |
@@ -63,7 +64,7 @@ void	Shell::run_shellrc(void) {
 	std::vector<std::string> commands = Sd::read_file_lines((this->home + "/.shellrc").c_str());
 	for (int i = 0; i < commands.size(); i++) {
 		if (commands[i][0] == '#') continue;
-		int status_code = this->run_command(commands[i]);
+		int status_code = this->run_input(commands[i]);
 		this->update_environment("?", std::to_string(status_code));
 	}
 }
@@ -75,46 +76,38 @@ void	Shell::run_shellrc(void) {
 void	Shell::run_shell(void) {
 	while (this->logged_in) {
 		std::string input = this->readline((this->user + "@VampetaOS:" + ((this->path == "/home/" + this->user) ? "~" : this->path) + "$ ").c_str());
-		int status_code = this->run_command(input);
+		int status_code = this->run_input(input);
 		this->update_environment("?", std::to_string(status_code));
 	}
 }
 
-																																												void	print_command(const Command &command) {
-																																													::printf("command ---> %s\t", command.command.c_str());
-																																													::printf("args ---> { ");
-																																													for (size_t i = 0; i < command.args.size(); i++) {
-																																														::printf("%s", command.args[i].c_str());
-																																														if (i + 1 < command.args.size()) ::printf(", ");
-																																													}
-																																													::printf(" }\n");
-																																												}
 /**
  * @author elguesabal
- * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO (METODO CHAMADO POR task_shell)
+ * @brief METODO QUE RECEBE O INPUT E EXECUTA O COMANDO CHAMANDO this->run_command
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
  * @return RETORNA return_code QUE REPRESENTA O STATUS CODE DE SAIDA DO COMANDO
 */
-int	Shell::run_command(const std::string &input) {
+int	Shell::run_input(const std::string &input) {
 	this->new_history(input);
 	int argc;
 	char **argv;
 	int return_code = this->argument_manager(input, &argc, &argv);
 	if (return_code != 0) return (return_code);
-// print_command(this->command);
-// for (int i = 0; i < argc; i++) {
-// 	::printf("%s\n", argv[i]);
-// }
-// int i = 0;
-// while (argv[i]) {
-// 	::printf("%s\n", argv[i]);
-// 	i++;
-// }
-// i++;
-// while (argv[i]) {
-// 	::printf("%s\n", argv[i]);
-// 	i++;
-// }
+	return_code = this->run_command(argc, argv, argv + argc + 1);
+	this->free_arguments(argv);
+	return (return_code);
+}
+
+/**
+ * @author elguesabal
+ * @brief METODO QUE IDENTIFICA E EXECUTA O COMANDO
+ * @param argc QUANTIDADE DE ARGUMENTOS RECEBIDOS PELO COMANDO
+ * @param argv ARRAY CONTENDO OS ARGUMENTOS PASSADOS AO COMANDO
+ * @param argenv ARRAY CONTENDO AS VARIAVEIS DE AMBIENTE DO SISTEMA
+ * @return RETORNA return_code QUE REPRESENTA O STATUS CODE DE SAIDA DO COMANDO
+*/
+int	Shell::run_command(int argc, char **argv, char **argenv) {
+	int return_code = 0;
 
 if (this->command.command == "test") {
 	// int fd = Sd::open_file_append("/test.text");
@@ -130,28 +123,27 @@ if (this->command.command == "test") {
 	// this->printf("%d\n", this->return_code);
 }
 
-	if (this->is_variable_declaration(argv[0])) return_code = this->variable_declaration(argc, argv, argv + argc + 1);
-	else if (this->command.command == "useradd") return_code = this->useradd(argc, argv, argv + argc + 1);
-	else if (this->command.command == "passwd") return_code = this->passwd(argc, argv, argv + argc + 1);
-	else if (this->command.command == "pwd") return_code = this->pwd(argc, argv, argv + argc + 1);
-	else if (this->command.command == "ls") return_code = this->ls(argc, argv, argv + argc + 1);
-	else if (this->command.command == "cd") return_code = this->cd(argc, argv, argv + argc + 1);
-	else if (this->command.command == "mkdir") return_code = this->mkdir(argc, argv, argv + argc + 1);
-	else if (this->command.command == "rm") return_code = this->rm(argc, argv, argv + argc + 1);
-	else if (this->command.command == "rmdir") return_code = this->rmdir(argc, argv, argv + argc + 1);
-	else if (this->command.command == "echo") return_code = this->echo(argc, argv, argv + argc + 1);
-	else if (this->command.command == "cat") return_code = this->cat(argc, argv, argv + argc + 1);
-	else if (this->command.command == "env") return_code = this->env(argc, argv, argv + argc + 1);
-	else if (this->command.command == "export") return_code = this->command_export(argc, argv, argv + argc + 1);
-	else if (this->command.command == "unset") return_code = this->unset(argc, argv, argv + argc + 1);
-	else if (this->command.command == "clear") return_code = this->clear(argc, argv, argv + argc + 1);
-	else if (this->command.command == "man") return_code = this->man(argc, argv, argv + argc + 1);
-	else if (this->command.command == "exit") return_code = this->exit(argc, argv, argv + argc + 1);
+	if (this->is_variable_declaration(argv[0])) return_code = this->variable_declaration(argc, argv, argenv);
+	else if (this->command.command == "useradd") return_code = this->useradd(argc, argv, argenv);
+	else if (this->command.command == "passwd") return_code = this->passwd(argc, argv, argenv);
+	else if (this->command.command == "pwd") return_code = this->pwd(argc, argv, argenv);
+	else if (this->command.command == "ls") return_code = this->ls(argc, argv, argenv);
+	else if (this->command.command == "cd") return_code = this->cd(argc, argv, argenv);
+	else if (this->command.command == "mkdir") return_code = this->mkdir(argc, argv, argenv);
+	else if (this->command.command == "rm") return_code = this->rm(argc, argv, argenv);
+	else if (this->command.command == "rmdir") return_code = this->rmdir(argc, argv, argenv);
+	else if (this->command.command == "echo") return_code = this->echo(argc, argv, argenv);
+	else if (this->command.command == "cat") return_code = this->cat(argc, argv, argenv);
+	else if (this->command.command == "env") return_code = this->env(argc, argv, argenv);
+	else if (this->command.command == "export") return_code = this->command_export(argc, argv, argenv);
+	else if (this->command.command == "unset") return_code = this->unset(argc, argv, argenv);
+	else if (this->command.command == "clear") return_code = this->clear(argc, argv, argenv);
+	else if (this->command.command == "man") return_code = this->man(argc, argv, argenv);
+	else if (this->command.command == "exit") return_code = this->exit(argc, argv, argenv);
 	else {
 		this->printf("%s: command not found\n", this->command.command.c_str());
 		return_code = 127;
 	}
-	this->free_arguments(argv);
 	return (return_code);
 }
 

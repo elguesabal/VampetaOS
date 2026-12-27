@@ -87,7 +87,8 @@ class Shell {
 		esp_err_t					wellcome_shell(void);
 		void						run_shellrc(void);
 		void						run_shell(void);
-		int							run_command(const std::string &input);
+		int							run_input(const std::string &input);
+		int							run_command(int argc, char **argv, char **argenv);
 		void						stop_task_shell(void);
 		void						free_arguments(char **argv);
 
@@ -124,7 +125,6 @@ class Shell {
 		bool						is_valid_name_variable(const std::string &name);
 		bool						is_variable_declaration(const std::string &str);
 		Variable					parse_variable(const std::string &str);
-		// bool						exist_variable(const std::string &name);	// ACHO QUE NUNCA FOI USADA
 		Variable					*find_variable(const std::string &name);
 		void						update_environment(const std::string &name, const std::string &value);
 		void						update_environment(const std::string &name, const std::string &value, bool exported);
@@ -138,6 +138,9 @@ class Shell {
 		void						swap_caracter(char *c, int single_quotes, int double_quotes);
 		void						remove_quotes(std::string &input);
 		void						restore_characters(std::vector<std::string> &input);
+
+		// /Shell/argument_manager/greather_than.cpp
+
 
 		// /Shell/commands/variable_declaration.cpp
 		int							variable_declaration(int argc, char **argv, char **argenv);
