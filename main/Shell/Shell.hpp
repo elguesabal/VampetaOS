@@ -140,7 +140,7 @@ class Shell {
 		void						restore_characters(std::vector<std::string> &input);
 
 		// /Shell/argument_manager/greather_than.cpp
-
+		bool						search_greather_than(char **argv);
 
 		// /Shell/commands/variable_declaration.cpp
 		int							variable_declaration(int argc, char **argv, char **argenv);
