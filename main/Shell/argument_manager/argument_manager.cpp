@@ -36,19 +36,12 @@
  * @return RETORNA 1 SE fill_in_argenv FALHAR
 */
 int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
-	if (input.empty() || argc == NULL || argv == NULL) return (1);
+	// if (input.empty() || argc == NULL || argv == NULL) return (1);
+	if (argc == NULL || argv == NULL || !this->validate_input(input)) return (1);
 	*argc = 0;
 	*argv = NULL;
 	std::string command = input;
 	this->quotes(command);
-for (size_t i = 0; i < command.size(); i++) {
-	if (static_cast<signed char>(command[i]) < 0) {
-		::printf("[%d]", static_cast<signed char>(command[i]));
-	} else {
-		::printf("%c", command[i]);
-	}
-}
-::printf("\n\n");
 	this->remove_quotes(command);
 	this->expand_variable(command);
 	std::vector<std::string> new_input = this->input_vector(command);
@@ -173,4 +166,154 @@ int	Shell::fill_in_argenv(char **argenv) {
 	}
 	argenv[index] = NULL;
 	return (0);
+}
+
+
+
+
+
+
+
+
+
+
+
+// bool	Shell::validate_input(const std::string &input) {
+// 	enum TokenType {TOKEN_WORD, TOKEN_REDIRECTION, TOKEN_PIPE};
+// 	std::vector<TokenType> tokens;
+// 	bool single_quote = false;
+// 	bool double_quote = false;
+// 	bool escaped = false;
+// 	bool word_started = false;
+// 	for (size_t i = 0; i < input.size(); i++) {
+// 		char c = input[i];
+// 		if (escaped) {
+// 			escaped = false;
+// 			word_started = true;
+// 			continue;
+// 		}
+// 		if (c == '\\' && !single_quote) {
+// 			escaped = true;
+// 			word_started = true;
+// 			continue;
+// 		}
+// 		if (c == '\'' && !double_quote) {
+// 			single_quote = !single_quote;
+// 			word_started = true;
+// 			continue;
+// 		}
+// 		if (c == '"' && !single_quote) {
+// 			double_quote = !double_quote;
+// 			word_started = true;
+// 			continue;
+// 		}
+// 		if (single_quote || double_quote) continue;
+// 		if (std::isspace(static_cast<unsigned char>(c))) {
+// 			if (word_started) {
+// 				tokens.push_back(TOKEN_WORD);
+// 				word_started = false;
+// 			}
+// 			continue;
+// 		}
+// 		if (c == '>' || c == '<' || c == '|') {
+// 			if (word_started) {
+// 				tokens.push_back(TOKEN_WORD);
+// 				word_started = false;
+// 			}
+// 			size_t count = 1;
+// 			while (i + 1 < input.size() && input[i + 1] == c) {
+// 				count++;
+// 				i++;
+// 			}
+// 			if (c == '|') {
+// 				if (count != 1) return (false);
+// 				tokens.push_back(TOKEN_PIPE);
+// 			} else {
+// 				if (count > 2) return (false);
+// 				tokens.push_back(TOKEN_REDIRECTION);
+// 			}
+// 			continue;
+// 		}
+// 		word_started = true;
+// 	}
+// 	if (single_quote || double_quote || escaped) return (false);
+// 	if (word_started) tokens.push_back(TOKEN_WORD);
+// 	if (tokens.empty()) return (true);
+// 	bool expect_target = false;
+// 	bool has_command = false;
+// 	bool after_pipe = false;
+// 	for (size_t i = 0; i < tokens.size(); i++) {
+// 		if (tokens[i] == TOKEN_WORD) {
+// 			if (expect_target) {
+// 				expect_target = false;
+// 			} else {
+// 				has_command = true;
+// 			}
+// 		} else if (tokens[i] == TOKEN_REDIRECTION) {
+// 			if (expect_target) return (false);
+// 			expect_target = true;
+// 		} else if (tokens[i] == TOKEN_PIPE) {
+// 			if (expect_target || !has_command) return (false);
+// 			has_command = false;
+// 			after_pipe = true;
+// 		}
+// 	}
+// 	if (expect_target) return (false);
+// 	if (after_pipe && !has_command) return (false);
+// 	return (true);
+// }
+
+
+
+bool	Shell::validate_input(const std::string &input) {
+	if (input.empty()) return (false);
+	if (!this->validate_single_quotes(input)) return (false);
+	if (!this->validate_double_quotes(input)) return (false);
+	return (true);
+}
+
+bool	Shell::validate_single_quotes(const std::string &input) {
+	bool single_quote = false;
+	bool double_quote = false;
+	bool escaped = false;
+	for (size_t i = 0; i < input.size(); i++) {
+		char c = input[i];
+		if (escaped) {
+			escaped = false;
+			continue;
+		}
+		if (c == '\\' && !single_quote) {
+			escaped = true;
+			continue;
+		}
+		if (c == '\'' && !double_quote) {
+			single_quote = !single_quote;
+			continue;
+		}
+		if (c == '"' && !single_quote) double_quote = !double_quote;
+	}
+	return (!single_quote && !double_quote);
+}
+
+bool	Shell::validate_double_quotes(const std::string &input) {
+	bool double_quote = false;
+	bool single_quote = false;
+	bool escaped = false;
+	for (size_t i = 0; i < input.size(); i++) {
+		char c = input[i];
+		if (escaped) {
+			escaped = false;
+			continue;
+		}
+		if (c == '\\' && !single_quote) {
+			escaped = true;
+			continue;
+		}
+		if (c == '\'' && !double_quote) {
+			single_quote = !single_quote;
+			continue;
+		}
+		if (c == '"' && !single_quote) double_quote = !double_quote;
+	}
+	return (!double_quote);
 }

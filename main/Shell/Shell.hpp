@@ -117,6 +117,9 @@ class Shell {
 		int							fill_in_argc(const std::vector<std::string> &input, int *argc);
 		int							fill_in_argv(const std::vector<std::string> &input, char **argv);
 		int							fill_in_argenv(char **argenv);
+		bool						validate_input(const std::string &input);
+		bool						validate_single_quotes(const std::string &input);
+		bool						validate_double_quotes(const std::string &input);
 
 		// /Shell/argument_manager/shell_history.cpp
 		esp_err_t					new_history(const std::string &input);

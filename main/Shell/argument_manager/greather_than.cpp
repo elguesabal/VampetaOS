@@ -14,10 +14,13 @@
 
 #include "../Shell.hpp"
 
-// void	Shell::greather_than(void) {
-
-// }
-
+/**
+ * @author elguesabal
+ * @brief PROCURA UM OPERADOR > VALIDO
+ * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
+ * @return RETORNA true SE EXISTIR UM DIRECIONADOR >
+ * @return RETORNA false SE NAO EXISTIR UM DIRECIONADOR >
+*/
 bool	Shell::search_greather_than(char **argv) {
 	for (int i = 0; argv[i]; i++) {
 		for (int j = 0; argv[i][j]; j++) {
@@ -26,3 +29,30 @@ bool	Shell::search_greather_than(char **argv) {
 	}
 	return (false);
 }
+
+// /**
+//  * @author elguesabal
+//  * @brief RODA O COMANDO REDIRECIONANDO A SAIDA INTERPRETANDO O OPERADOR >
+//  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
+//  * @return RETORNA return_code QUE REPRESENTA O STATUS CODE DE SAIDA DO COMANDO
+// */
+// int	Shell::greather_than(char **argv) {
+// 	int return_code = 0;
+// 	std::string new_input;
+// 	int i = 0;
+// 	while (argv[i]) {
+// 		if (argv[i][0] == '>' && argv[i][1] == '\0') break;
+// 		if (i != 0) new_input += " ";
+// 		new_input += argv[i];
+// 		i++;
+// 	}
+// 	int fd = Sd::open_file_truncate(((this->path + "/" + argv[i + 1]).c_str()));
+// 	if (fd == -1) {
+// 		return_code = 1;
+// 	} else {
+// 		this->fd_output = fd;
+// 		return_code = run_input(new_input);
+// 		this->fd_output = this->fd;
+// 		close(fd);
+// 	}
+// }

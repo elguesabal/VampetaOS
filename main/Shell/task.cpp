@@ -76,6 +76,7 @@ void	Shell::run_shellrc(void) {
 void	Shell::run_shell(void) {
 	while (this->logged_in) {
 		std::string input = this->readline((this->user + "@VampetaOS:" + ((this->path == "/home/" + this->user) ? "~" : this->path) + "$ ").c_str());
+// DEVO USAR this->validate_input(input) AKI?
 		this->new_history(input);
 		int status_code = this->run_input(input);
 		this->update_environment("?", std::to_string(status_code));
@@ -93,24 +94,12 @@ int	Shell::run_input(const std::string &input) {
 	char **argv;
 	int return_code = this->argument_manager(input, &argc, &argv);
 	if (return_code != 0) return (return_code);
-	if (this->search_greather_than(argv)) { // TALVEZ SEJA MELHOR FAZER ISSO DENTRO DE run_shell
-		std::string new_input;
-		int i = 0;
-		while (argv[i]) {
-			if (argv[i][0] == '>' && argv[i][1] == '\0') break;
-			if (i != 0) new_input += " ";
-			new_input += argv[i];
-			i++;
-		}
-		int fd = Sd::open_file_truncate(((this->path + "/" + argv[i + 1]).c_str()));
-		if (fd == -1) return (1);
-		this->fd_output = fd;
-		return_code = run_input(new_input);
-		this->fd_output = this->fd;
-		close(fd);
-	} else {
-		return_code = this->run_command(argc, argv, argv + argc + 1);
-	}
+// if (this->search_greather_than(argv)) {
+
+// } else {
+// 	return_code = this->run_command(argc, argv, argv + argc + 1);
+// }
+	return_code = this->run_command(argc, argv, argv + argc + 1);
 	this->free_arguments(argv);
 	return (return_code);
 }
