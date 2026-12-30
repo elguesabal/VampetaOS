@@ -76,8 +76,6 @@ void	Shell::run_shellrc(void) {
 void	Shell::run_shell(void) {
 	while (this->logged_in) {
 		std::string input = this->readline((this->user + "@VampetaOS:" + ((this->path == "/home/" + this->user) ? "~" : this->path) + "$ ").c_str());
-// DEVO USAR this->validate_input(input) AKI?
-		this->new_history(input);
 		int status_code = this->run_input(input);
 		this->update_environment("?", std::to_string(status_code));
 	}

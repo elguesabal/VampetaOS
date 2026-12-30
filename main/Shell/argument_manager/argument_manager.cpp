@@ -13,6 +13,12 @@
   |  fill_in_argc                                                              |
   |  fill_in_argv                                                              |
   |  fill_in_argenv                                                            |
+  |  validate_operators                                                        |
+  |  validate_greather_than                                                    |
+  |  validate_greather_than_greather_than                                      |
+  |  validate_less_than                                                        |
+  |  validate_less_than_less_than                                              |
+  |  validate_pipe                                                             |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -26,38 +32,42 @@
  * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
  * @return RETORNA 0 SE AS VARIAVEIS FOREM PREENCHIDAS CORRETAMENTE
- * @return RETORNA 1 SE input ESTIVER VAZIO
- * @return RETORNA 1 SE argc FOR NULL
- * @return RETORNA 1 SE argv FOR NULL
- * @return RETORNA 1 SE parse_input FALHAR
+ * @return RETORNA 2 SE input ESTIVER VAZIO
+ * @return RETORNA 2 SE argc FOR NULL
+ * @return RETORNA 2 SE argv FOR NULL
+ * @return RETORNA 2 SE validate_input FALHAR
+ * @return RETORNA 2 SE parse_input FALHAR
  * @return RETORNA 1 SE fill_in_argc FALHAR
- * @return RETORNA 1 *argv FOR NULL DEPOIS DA ALOCACAO DE MEMORIA
- * @return RETORNA 1 SE fill_in_argv FALHAR
- * @return RETORNA 1 SE fill_in_argenv FALHAR
+ * @return RETORNA 125 *argv FOR NULL DEPOIS DA ALOCACAO DE MEMORIA
+ * @return RETORNA 125 SE fill_in_argv FALHAR
+ * @return RETORNA 125 SE fill_in_argenv FALHAR
 */
 int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
-	// if (input.empty() || argc == NULL || argv == NULL) return (1);
-	if (argc == NULL || argv == NULL || !this->validate_input(input)) return (1);
+	if (input.empty() || argc == NULL || argv == NULL) return (2);
+	this->new_history(input);
 	*argc = 0;
 	*argv = NULL;
 	std::string command = input;
 	this->quotes(command);
 	this->remove_quotes(command);
-	this->expand_variable(command);
-	std::vector<std::string> new_input = this->input_vector(command);
+	// this->expand_variable(command); // ISSO DEVERIA SER FEITO ANTES DE restore_characters
+	// this->separate_redirection_operators(command);
+	std::vector<std::string> new_input = this->input_vector(command); // TENHO Q SEPARAR OS OPERADORES > >> < << E |
+	if (this->validate_operators(new_input) != 0) return (2);
+	this->expand_variable(new_input);
 	this->restore_characters(new_input);
-	if (this->parse_input(new_input) != 0) return (1);
+	if (this->parse_input(new_input) != 0) return (2);
 	if (this->fill_in_argc(new_input, argc) != 0) return (1);
 	size_t exported_count = 0;
 	for (size_t i = 0; i < this->environment.size(); i++) {
 		if (this->environment[i].exported) exported_count++;
 	}
 	*argv = new (std::nothrow) char*[*argc + 1 + exported_count + 1]();
-	if (*argv == NULL) return (ESP_ERR_NO_MEM);
+	if (*argv == NULL) return (125);
 	if (this->fill_in_argv(new_input, *argv) != 0){
 		delete[] *argv;
 		*argv = NULL;
-		return (ESP_ERR_NO_MEM);
+		return (125);
 	}
 	if (this->fill_in_argenv((*argv + *argc + 1)) != 0) {
 		for (int i = 0; i < *argc; i++) {
@@ -66,7 +76,7 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 		}
 		delete[] *argv;
 		*argv = NULL;
-		return (ESP_ERR_NO_MEM);
+		return (125);
 	}
 	return (0);
 }
@@ -126,7 +136,7 @@ int	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) {
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
  * @return RETORNA 0 CASO argv SEJA SALVO COM SUCESSO
- * @return RETORNA ESP_ERR_NO_MEM CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
+ * @return RETORNA 125 CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
 */
 int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
 	for (int i = 0; i < input.size(); i++) {
@@ -136,7 +146,7 @@ int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
 				delete[] argv[j];
                 argv[j] = NULL;
 			}
-			return (ESP_ERR_NO_MEM);
+			return (125);
 		}
 		memcpy(argv[i], input[i].c_str(), input[i].size() + 1);
 	}
@@ -149,7 +159,7 @@ int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
  * @brief METODO QUE ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argenv
  * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR AS VARIAVEIS DE AMBIENTE
  * @return RETORNA 0 CASO argenv SEJA SALVO COM SUCESSO
- * @return RETORNA ESP_ERR_NO_MEM SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
+ * @return RETORNA 125 SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
 */
 int	Shell::fill_in_argenv(char **argenv) {
 	size_t index = 0;
@@ -159,7 +169,7 @@ int	Shell::fill_in_argenv(char **argenv) {
 		argenv[index] = new (std::nothrow) char[env.size() + 1];
 		if (argenv[index] == NULL) {
 			for (size_t j = 0; j < index; j++) delete[] argenv[j];
-			return (ESP_ERR_NO_MEM);
+			return (125);
 		}
 		memcpy(argenv[index], env.c_str(), env.size() + 1);
 		index++;
@@ -178,142 +188,161 @@ int	Shell::fill_in_argenv(char **argenv) {
 
 
 
-// bool	Shell::validate_input(const std::string &input) {
-// 	enum TokenType {TOKEN_WORD, TOKEN_REDIRECTION, TOKEN_PIPE};
-// 	std::vector<TokenType> tokens;
-// 	bool single_quote = false;
-// 	bool double_quote = false;
-// 	bool escaped = false;
-// 	bool word_started = false;
+
+/**
+ * @author elguesabal
+ * @brief VALIDA OS OPERADORES DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA return_code SE validate_greather_than FALHAR
+ * @return RETORNA return_code SE validate_greather_than_greather_than FALHAR
+ * @return RETORNA return_code SE validate_less_than FALHAR
+ * @return RETORNA return_code SE validate_less_than_less_than FALHAR
+ * @return RETORNA return_code SE validate_pipe FALHAR
+*/
+int	Shell::validate_operators(const std::vector<std::string> &input) {
+	int return_code = 0;
+	for (size_t i = 0; i < input.size() && return_code == 0; i++) {
+		if (input[i] == ">") {
+			return_code = this->validate_greather_than(input, i);
+		} else if (input[i] == ">>") {
+			return_code = this->validate_greather_than_greather_than(input, i);
+		} else if (input[i] == "<") {
+			return_code = this->validate_less_than(input, i);
+		} else if (input[i] == "<<") {
+			return_code = this->validate_less_than_less_than(input, i);
+		} else if (input[i] == "|") {
+			return_code = this->validate_pipe(input, i);
+		}
+	}
+	return (return_code);
+}
+
+/**
+ * @author elguesabal
+ * @brief VALIDA O OPERADOR > DENTRO DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA 2 SE O ULTIMO TOKEN FOR UM >
+ * @return RETORNA 2 SE O PROXIMO TOKEN FOR OUTRO OPERADOR
+*/
+int	Shell::validate_greather_than(const std::vector<std::string> &input, size_t i) {
+	if (i + 1 == input.size()) {
+		this->printf("syntax error near unexpected token `>'\n");
+		return (2);
+	} else if (i + 1 < input.size() && (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|")) {
+		this->printf("syntax error near unexpected token `%s'", input[i + 1]);
+		return (2);
+	}
+	return (0);
+}
+
+/**
+ * @author elguesabal
+ * @brief VALIDA O OPERADOR >> DENTRO DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA 2 SE O ULTIMO TOKEN FOR UM >>
+ * @return RETORNA 2 SE O PROXIMO TOKEN FOR OUTRO OPERADOR
+*/
+int	Shell::validate_greather_than_greather_than(const std::vector<std::string> &input, size_t i) {
+	if (i + 1 == input.size()) {
+		this->printf("syntax error near unexpected token `>>'\n");
+		return (2);
+	} else if (i + 1 < input.size() && (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|")) {
+		this->printf("syntax error near unexpected token `%s'", input[i + 1]);
+		return (2);
+	}
+	return (0);
+}
+
+/**
+ * @author elguesabal
+ * @brief VALIDA O OPERADOR < DENTRO DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA 2 SE O ULTIMO TOKEN FOR UM <
+ * @return RETORNA 2 SE O PROXIMO TOKEN FOR OUTRO OPERADOR
+*/
+int	Shell::validate_less_than(const std::vector<std::string> &input, size_t i) {
+	if (i + 1 == input.size()) {
+		this->printf("syntax error near unexpected token `<'\n");
+		return (2);
+	} else if (i + 1 < input.size() && (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|")) {
+		this->printf("syntax error near unexpected token `%s'", input[i + 1]);
+		return (2);
+	}
+	return (0);
+}
+
+/**
+ * @author elguesabal
+ * @brief VALIDA O OPERADOR << DENTRO DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA 2 SE O ULTIMO TOKEN FOR UM <<
+ * @return RETORNA 2 SE O PROXIMO TOKEN FOR OUTRO OPERADOR
+*/
+int	Shell::validate_less_than_less_than(const std::vector<std::string> &input, size_t i) {
+	if (i + 1 == input.size()) {
+		this->printf("syntax error near unexpected token `<<'\n");
+		return (2);
+	} else if (i + 1 < input.size() && (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|")) {
+		this->printf("syntax error near unexpected token `%s'", input[i + 1]);
+		return (2);
+	}
+	return (0);
+}
+
+/**
+ * @author elguesabal
+ * @brief VALIDA O OPERADOR | DENTRO DO INPUT
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO O INPUT ESTEJA SEM ERROS
+ * @return RETORNA 2 SE O ULTIMO TOKEN FOR UM |
+ * @return RETORNA 2 SE O PRIMEIRO TOKEN FOR UM |
+ * @return RETORNA 2 SE O PROXIMO TOKEN FOR OUTRO OPERADOR
+*/
+int	Shell::validate_pipe(const std::vector<std::string> &input, size_t i) {
+	if (i + 1 == input.size()) {
+		this->printf("syntax error near unexpected token `|'\n");
+		return (2);
+	} else if (i == 0) {
+		this->printf("syntax error near unexpected token `|'\n");
+		return (2);
+	} else if (i + 1 < input.size() && (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|")) {
+		this->printf("syntax error near unexpected token `%s'", input[i + 1]);
+		return (2);
+	}
+	return (0);
+}
+
+
+
+
+
+
+
+
+
+
+
+// int	Shell::validate_input(const std::vector<std::string> &input) {
 // 	for (size_t i = 0; i < input.size(); i++) {
-// 		char c = input[i];
-// 		if (escaped) {
-// 			escaped = false;
-// 			word_started = true;
-// 			continue;
-// 		}
-// 		if (c == '\\' && !single_quote) {
-// 			escaped = true;
-// 			word_started = true;
-// 			continue;
-// 		}
-// 		if (c == '\'' && !double_quote) {
-// 			single_quote = !single_quote;
-// 			word_started = true;
-// 			continue;
-// 		}
-// 		if (c == '"' && !single_quote) {
-// 			double_quote = !double_quote;
-// 			word_started = true;
-// 			continue;
-// 		}
-// 		if (single_quote || double_quote) continue;
-// 		if (std::isspace(static_cast<unsigned char>(c))) {
-// 			if (word_started) {
-// 				tokens.push_back(TOKEN_WORD);
-// 				word_started = false;
-// 			}
-// 			continue;
-// 		}
-// 		if (c == '>' || c == '<' || c == '|') {
-// 			if (word_started) {
-// 				tokens.push_back(TOKEN_WORD);
-// 				word_started = false;
-// 			}
-// 			size_t count = 1;
-// 			while (i + 1 < input.size() && input[i + 1] == c) {
-// 				count++;
-// 				i++;
-// 			}
-// 			if (c == '|') {
-// 				if (count != 1) return (false);
-// 				tokens.push_back(TOKEN_PIPE);
-// 			} else {
-// 				if (count > 2) return (false);
-// 				tokens.push_back(TOKEN_REDIRECTION);
-// 			}
-// 			continue;
-// 		}
-// 		word_started = true;
-// 	}
-// 	if (single_quote || double_quote || escaped) return (false);
-// 	if (word_started) tokens.push_back(TOKEN_WORD);
-// 	if (tokens.empty()) return (true);
-// 	bool expect_target = false;
-// 	bool has_command = false;
-// 	bool after_pipe = false;
-// 	for (size_t i = 0; i < tokens.size(); i++) {
-// 		if (tokens[i] == TOKEN_WORD) {
-// 			if (expect_target) {
-// 				expect_target = false;
-// 			} else {
-// 				has_command = true;
-// 			}
-// 		} else if (tokens[i] == TOKEN_REDIRECTION) {
-// 			if (expect_target) return (false);
-// 			expect_target = true;
-// 		} else if (tokens[i] == TOKEN_PIPE) {
-// 			if (expect_target || !has_command) return (false);
-// 			has_command = false;
-// 			after_pipe = true;
+// 		if (input[i] == ">" || input[i] == ">>" || input[i] == "<" || input[i] == "<<" || input[i] == "|") {
+// 			if (this->validate_operator(input, i) != 0) return (2);
 // 		}
 // 	}
-// 	if (expect_target) return (false);
-// 	if (after_pipe && !has_command) return (false);
-// 	return (true);
+// 	return (0);
 // }
 
-
-
-bool	Shell::validate_input(const std::string &input) {
-	if (input.empty()) return (false);
-	if (!this->validate_single_quotes(input)) return (false);
-	if (!this->validate_double_quotes(input)) return (false);
-	return (true);
-}
-
-bool	Shell::validate_single_quotes(const std::string &input) {
-	bool single_quote = false;
-	bool double_quote = false;
-	bool escaped = false;
-	for (size_t i = 0; i < input.size(); i++) {
-		char c = input[i];
-		if (escaped) {
-			escaped = false;
-			continue;
-		}
-		if (c == '\\' && !single_quote) {
-			escaped = true;
-			continue;
-		}
-		if (c == '\'' && !double_quote) {
-			single_quote = !single_quote;
-			continue;
-		}
-		if (c == '"' && !single_quote) double_quote = !double_quote;
-	}
-	return (!single_quote && !double_quote);
-}
-
-bool	Shell::validate_double_quotes(const std::string &input) {
-	bool double_quote = false;
-	bool single_quote = false;
-	bool escaped = false;
-	for (size_t i = 0; i < input.size(); i++) {
-		char c = input[i];
-		if (escaped) {
-			escaped = false;
-			continue;
-		}
-		if (c == '\\' && !single_quote) {
-			escaped = true;
-			continue;
-		}
-		if (c == '\'' && !double_quote) {
-			single_quote = !single_quote;
-			continue;
-		}
-		if (c == '"' && !single_quote) double_quote = !double_quote;
-	}
-	return (!double_quote);
-}
+// int	Shell::validate_operator(const std::vector<std::string> &input, size_t i) {
+// 	if (i + 1 == input.size()) {
+// 		this->printf("syntax error near unexpected token `%s'\n", input[i].c_str());
+// 		return (2);
+// 	} else if (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|") {
+// 		this->printf("syntax error near unexpected token `%s'\n", input[i + 1].c_str());
+// 		return (2);
+// 	}
+// 	return (0);
+// }
