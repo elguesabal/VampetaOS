@@ -136,7 +136,6 @@ class Shell {
 		void						update_environment(const std::string &name, const std::string &value, bool exported);
 		void						update_environment(const Variable &variable);
 		void						remove_variable(const std::string &name);
-		// void						expand_variable(std::string &input);
 		void						expand_variable(std::vector<std::string> &input);
 
 		// /Shell/argument_manager/quotes.cpp

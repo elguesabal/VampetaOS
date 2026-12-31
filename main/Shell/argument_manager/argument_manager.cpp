@@ -50,7 +50,6 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 	std::string command = input;
 	this->quotes(command);
 	this->remove_quotes(command);
-	// this->expand_variable(command); // ISSO DEVERIA SER FEITO ANTES DE restore_characters
 	// this->separate_redirection_operators(command);
 	std::vector<std::string> new_input = this->input_vector(command); // TENHO Q SEPARAR OS OPERADORES > >> < << E |
 	if (this->validate_operators(new_input) != 0) return (2);

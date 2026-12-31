@@ -149,42 +149,6 @@ void	Shell::remove_variable(const std::string &name) {
  * @brief EXPANDE A VARIAVEL DE AMBIENTE SUBSTITUINDO SEU NOME PELO SEU VALOR
  * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
 */
-// void	Shell::expand_variable(std::string &input) {
-// 	size_t i = 0;
-// 	while (i < input.size()) {
-// 		if (input[i] != '$') {
-// 			i++;
-// 			continue;
-// 		}
-// 		size_t start = i + 1;
-// 		size_t end = start;
-// 		bool braces = false;
-// 		if (start < input.size() && input[start] == '{') {
-// 			braces = true;
-// 			start++;
-// 			end = start;
-// 			while (end < input.size() && input[end] != '}') end++;
-// 			if (end == input.size()) {
-// 				i++;
-// 				continue;
-// 			}
-// 		}
-// 		else {
-// 			while (end < input.size() && ((input[end] >= 'A' && input[end] <= 'Z') || (input[end] >= 'a' && input[end] <= 'z') || (input[end] >= '0' && input[end] <= '9') || input[end] == '_')) end++;
-// 		}
-// 		std::string name = input.substr(start, end - start);
-// 		if (!this->is_valid_name_variable(name)) {
-// 			i++;
-// 			continue;
-// 		}
-// 		Variable *variable = this->find_variable(name);
-// 		std::string value;
-// 		if (variable != NULL) value = variable->value;
-// 		size_t length = end - i + (braces ? 1 : 0);
-// 		input.replace(i, length, value);
-// 		i += value.size();
-// 	}
-// }
 void	Shell::expand_variable(std::vector<std::string> &input) {
 	for (size_t j = 0; j < input.size(); j++) {
 		size_t i = 0;
