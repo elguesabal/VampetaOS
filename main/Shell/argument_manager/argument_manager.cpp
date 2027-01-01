@@ -9,16 +9,17 @@
   |  elguesabal@VampetaOS:~$ functions                                         |
   |  argument_manager                                                          |
   |  input_vector                                                              |
-  |  parse_input                                                               |
-  |  fill_in_argc                                                              |
-  |  fill_in_argv                                                              |
-  |  fill_in_argenv                                                            |
+  |  separate_operators                                                        |
   |  validate_operators                                                        |
   |  validate_greather_than                                                    |
   |  validate_greather_than_greather_than                                      |
   |  validate_less_than                                                        |
   |  validate_less_than_less_than                                              |
   |  validate_pipe                                                             |
+  |  parse_input                                                               |
+  |  fill_in_argc                                                              |
+  |  fill_in_argv                                                              |
+  |  fill_in_argenv                                                            |
   |                                                                            |
   + -------------------------------------------------------------------------- +
 */
@@ -50,8 +51,8 @@ int	Shell::argument_manager(const std::string &input, int *argc, char ***argv) {
 	std::string command = input;
 	this->quotes(command);
 	this->remove_quotes(command);
-	// this->separate_redirection_operators(command);
-	std::vector<std::string> new_input = this->input_vector(command); // TENHO Q SEPARAR OS OPERADORES > >> < << E |
+	std::vector<std::string> new_input = this->input_vector(command);
+	this->separate_operators(new_input);
 	if (this->validate_operators(new_input) != 0) return (2);
 	this->expand_variable(new_input);
 	this->restore_characters(new_input);
@@ -103,90 +104,32 @@ std::vector<std::string>	Shell::input_vector(const std::string &input) {
 
 /**
  * @author elguesabal
- * @brief INTERPRETA A ENTRADA RECEBIDA E SEPARA O COMANDO DOS SEUS ARGUMENTOS
- * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
- * @return RETORNA 0 CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
- * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA
- * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
+ * @brief SEPARA OS OPERADORES > >> < << E | DENTRO DOS TOKENS
+ * @param input VECTOR QUE ARMAZENA OS TOKENS DO INPUT
 */
-int	Shell::parse_input(const std::vector<std::string> &input) {
-	this->command.clear();
-	if (input.empty()) return (1);
-	this->command.command = input[0];
-	this->command.args.assign(input.begin() + 1, input.end());
-	return (0);
-}
-
-/**
- * @author elguesabal
- * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR CALCULA O TAMANHO DOS ARGUMENTOS E SALVA DENTRO DE argc
- * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
- * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
- * @return RETORNA 0 CASO argc SEJA SALVO COM SUCESSO
-*/
-int	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) {
-	*argc = input.size();
-	return (0);
-}
-
-/**
- * @author elguesabal
- * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR E ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argv
- * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
- * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
- * @return RETORNA 0 CASO argv SEJA SALVO COM SUCESSO
- * @return RETORNA 125 CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
-*/
-int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
-	for (int i = 0; i < input.size(); i++) {
-		argv[i] = new (std::nothrow) char[input[i].size() + 1];
-		if (argv[i] == NULL) {
-			for (int j = 0; j < i; j++) {
-				delete[] argv[j];
-                argv[j] = NULL;
+void	Shell::separate_operators(std::vector<std::string> &input) {
+	std::vector<std::string> result;
+	for (size_t i = 0; i < input.size(); i++) {
+		std::string token;
+		for (size_t j = 0; j < input[i].size(); j++) {
+			if (input[i][j] == '>' || input[i][j] == '<' || input[i][j] == '|') {
+				if (!token.empty()) {
+					result.push_back(token);
+					token.clear();
+				}
+				std::string op(1, input[i][j]);
+				if ((input[i][j] == '>' || input[i][j] == '<') && j + 1 < input[i].size() && input[i][j + 1] == input[i][j]) {
+					op += input[i][++j];
+				}
+				result.push_back(op);
+			} else {
+				token += input[i][j];
 			}
-			return (125);
 		}
-		memcpy(argv[i], input[i].c_str(), input[i].size() + 1);
+		if (!token.empty()) result.push_back(token);
 	}
-	argv[input.size()] = NULL;
-	return (0);
+	input.swap(result);
 }
-
-/**
- * @author elguesabal
- * @brief METODO QUE ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argenv
- * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR AS VARIAVEIS DE AMBIENTE
- * @return RETORNA 0 CASO argenv SEJA SALVO COM SUCESSO
- * @return RETORNA 125 SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
-*/
-int	Shell::fill_in_argenv(char **argenv) {
-	size_t index = 0;
-	for (size_t i = 0; i < this->environment.size(); i++) {
-		if (!this->environment[i].exported) continue;
-		const std::string env = this->environment[i].name + "=" + this->environment[i].value;
-		argenv[index] = new (std::nothrow) char[env.size() + 1];
-		if (argenv[index] == NULL) {
-			for (size_t j = 0; j < index; j++) delete[] argenv[j];
-			return (125);
-		}
-		memcpy(argenv[index], env.c_str(), env.size() + 1);
-		index++;
-	}
-	argenv[index] = NULL;
-	return (0);
-}
-
-
-
-
-
-
-
-
-
-
-
 
 /**
  * @author elguesabal
@@ -316,32 +259,78 @@ int	Shell::validate_pipe(const std::vector<std::string> &input, size_t i) {
 	return (0);
 }
 
+/**
+ * @author elguesabal
+ * @brief INTERPRETA A ENTRADA RECEBIDA E SEPARA O COMANDO DOS SEUS ARGUMENTOS
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @return RETORNA 0 CASO A INTERPRETACAO SEJA REALIZADA COM SUCESSO
+ * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA
+ * @return RETORNA 1 CASO A ENTRADA SEJA VAZIA OU NAO CONTENHA UM COMANDO VALIDO
+*/
+int	Shell::parse_input(const std::vector<std::string> &input) {
+	this->command.clear();
+	if (input.empty()) return (1);
+	this->command.command = input[0];
+	this->command.args.assign(input.begin() + 1, input.end());
+	return (0);
+}
 
+/**
+ * @author elguesabal
+ * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR CALCULA O TAMANHO DOS ARGUMENTOS E SALVA DENTRO DE argc
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @param argc ENDERECO DE MEMORIA QUE VAI ARMAZENAR O TAMANHO DOS ARGUMENTOS DO COMANDO
+ * @return RETORNA 0 CASO argc SEJA SALVO COM SUCESSO
+*/
+int	Shell::fill_in_argc(const std::vector<std::string> &input, int *argc) {
+	*argc = input.size();
+	return (0);
+}
 
+/**
+ * @author elguesabal
+ * @brief METODO QUE RECEBE O COMANDO DENTRO DE UM VECTOR E ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argv
+ * @param input COMANDO RECEBIDO PARA SER INTERPRETADO PELO SHELL
+ * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR O COMANDO ARGUMENTOS E DEPOIS DO PRIMEIRO NULL ARMAZENA VARIAVEIS DE AMBIENTE
+ * @return RETORNA 0 CASO argv SEJA SALVO COM SUCESSO
+ * @return RETORNA 125 CASO ACONTECE ALGUM ERRO NA ALOCACAO DE MEMORIA
+*/
+int	Shell::fill_in_argv(const std::vector<std::string> &input, char **argv) {
+	for (int i = 0; i < input.size(); i++) {
+		argv[i] = new (std::nothrow) char[input[i].size() + 1];
+		if (argv[i] == NULL) {
+			for (int j = 0; j < i; j++) {
+				delete[] argv[j];
+                argv[j] = NULL;
+			}
+			return (125);
+		}
+		memcpy(argv[i], input[i].c_str(), input[i].size() + 1);
+	}
+	argv[input.size()] = NULL;
+	return (0);
+}
 
-
-
-
-
-
-
-
-// int	Shell::validate_input(const std::vector<std::string> &input) {
-// 	for (size_t i = 0; i < input.size(); i++) {
-// 		if (input[i] == ">" || input[i] == ">>" || input[i] == "<" || input[i] == "<<" || input[i] == "|") {
-// 			if (this->validate_operator(input, i) != 0) return (2);
-// 		}
-// 	}
-// 	return (0);
-// }
-
-// int	Shell::validate_operator(const std::vector<std::string> &input, size_t i) {
-// 	if (i + 1 == input.size()) {
-// 		this->printf("syntax error near unexpected token `%s'\n", input[i].c_str());
-// 		return (2);
-// 	} else if (input[i + 1] == ">" || input[i + 1] == ">>" || input[i + 1] == "<" || input[i + 1] == "<<" || input[i + 1] == "|") {
-// 		this->printf("syntax error near unexpected token `%s'\n", input[i + 1].c_str());
-// 		return (2);
-// 	}
-// 	return (0);
-// }
+/**
+ * @author elguesabal
+ * @brief METODO QUE ALOCA MEMORIA E FAZ UMA COPIA DENTRO DE argenv
+ * @param argv ENDERECO DE MEMORIA QUE VAI ARMAZENAR AS VARIAVEIS DE AMBIENTE
+ * @return RETORNA 0 CASO argenv SEJA SALVO COM SUCESSO
+ * @return RETORNA 125 SE CASO ALGUMA ALOCACAO DE MEMORIA FALHE
+*/
+int	Shell::fill_in_argenv(char **argenv) {
+	size_t index = 0;
+	for (size_t i = 0; i < this->environment.size(); i++) {
+		if (!this->environment[i].exported) continue;
+		const std::string env = this->environment[i].name + "=" + this->environment[i].value;
+		argenv[index] = new (std::nothrow) char[env.size() + 1];
+		if (argenv[index] == NULL) {
+			for (size_t j = 0; j < index; j++) delete[] argenv[j];
+			return (125);
+		}
+		memcpy(argenv[index], env.c_str(), env.size() + 1);
+		index++;
+	}
+	argenv[index] = NULL;
+	return (0);
+}

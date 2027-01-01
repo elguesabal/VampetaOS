@@ -56,3 +56,32 @@ bool	Shell::search_greather_than(char **argv) {
 // 		close(fd);
 // 	}
 // }
+
+int	Shell::init_greather_than(char **argv) { // TA TUDO BUGADO
+	int i = 0;
+	while (argv[i] && strcmp(argv[i], ">") == 0) i++;
+	int fd = Sd::open_file_truncate((this->path + "/" + argv[i + 1]).c_str());
+	this->fd_output = fd;
+	if (fd == -1) return (1);
+	return (0);
+}
+
+int	Shell::finish_greather_than(char **argv) {
+	close(this->fd_output);
+	this->fd_output = this->fd;
+	return (0);
+}
+
+
+
+	// int fd = Sd::open_file_append("/test.text");
+	// if (fd == -1) {
+	// 	::printf("deu erro\n");
+	// 	return;
+	// }
+	// this->fd_output = fd;
+	// this->printf("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+	// close(fd);
+	// this->fd_output = this->fd;
+
+	// this->printf("%d\n", this->return_code);

@@ -113,16 +113,17 @@ class Shell {
 		// /Shell/argument_manager/argument_manager.cpp
 		int							argument_manager(const std::string &input, int *argc, char ***argv);
 		std::vector<std::string>	input_vector(const std::string &input);
-		int							parse_input(const std::vector<std::string> &input);
-		int							fill_in_argc(const std::vector<std::string> &input, int *argc);
-		int							fill_in_argv(const std::vector<std::string> &input, char **argv);
-		int							fill_in_argenv(char **argenv);
+		void						separate_operators(std::vector<std::string> &input);
 		int							validate_operators(const std::vector<std::string> &input);
 		int							validate_greather_than(const std::vector<std::string> &input, size_t i);
 		int							validate_greather_than_greather_than(const std::vector<std::string> &input, size_t i);
 		int							validate_less_than(const std::vector<std::string> &input, size_t i);
 		int							validate_less_than_less_than(const std::vector<std::string> &input, size_t i);
 		int							validate_pipe(const std::vector<std::string> &input, size_t i);
+		int							parse_input(const std::vector<std::string> &input);
+		int							fill_in_argc(const std::vector<std::string> &input, int *argc);
+		int							fill_in_argv(const std::vector<std::string> &input, char **argv);
+		int							fill_in_argenv(char **argenv);
 
 		// /Shell/argument_manager/shell_history.cpp
 		esp_err_t					new_history(const std::string &input);
@@ -147,6 +148,8 @@ class Shell {
 
 		// /Shell/argument_manager/greather_than.cpp
 		bool						search_greather_than(char **argv);
+		int							init_greather_than(char **argv);
+		int							finish_greather_than(char **argv);
 
 		// /Shell/commands/variable_declaration.cpp
 		int							variable_declaration(int argc, char **argv, char **argenv);

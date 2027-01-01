@@ -97,6 +97,13 @@ int	Shell::run_input(const std::string &input) {
 // } else {
 // 	return_code = this->run_command(argc, argv, argv + argc + 1);
 // }
+if (this->search_greather_than(argv)) {
+	this->init_greather_than(argv);
+	return_code = this->run_command(argc, argv, argv + argc + 1);
+	this->finish_greather_than(argv);
+	this->free_arguments(argv);
+	return (return_code);
+}
 	return_code = this->run_command(argc, argv, argv + argc + 1);
 	this->free_arguments(argv);
 	return (return_code);
